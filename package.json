@@ -27,7 +27,6 @@
 	},
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "^1.26.0",
-		"@tailwindcss/typography": "^0.5.16",
 		"@tanstack/devtools-vite": "0.8.7",
 		"@tanstack/router-generator": "1.169.1",
 		"@tanstack/virtual-file-routes": "1.162.0",
