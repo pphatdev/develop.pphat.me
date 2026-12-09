@@ -16,7 +16,13 @@
 	"observability": {
 		"enabled": true
 	},
-	"upload_source_maps": true
+	"upload_source_maps": true,
+	/**
+	 * Previews: Workers Builds runs `wrangler preview` for non-production branches, which
+	 * needs this block (it can stay empty; top-level settings carry over).
+	 * https://developers.cloudflare.com/workers/previews/configuration/
+	 */
+	"previews": {}
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
