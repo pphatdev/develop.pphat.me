@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds src/lib/home/collection.generated.ts from the API collection in
+ * Builds src/features/home/components/collection.generated.ts from the API collection in
  * api.pphat.me/doc/collections/api-pphat-me, so the landing page lists real requests.
  *
  *   pnpm docs:home [path/to/api.pphat.me]   (default: ../api.pphat.me)
@@ -24,7 +24,7 @@ const API_REPO = process.argv[2] ?? process.env.API_REPO ?? join(ROOT, '../api.p
 const COLLECTION = join(API_REPO, 'doc/collections/api-pphat-me');
 const MODULES = join(API_REPO, 'apps/modules');
 if (!existsSync(COLLECTION)) throw new Error(`api.pphat.me collection not found at ${COLLECTION}: pass the repo path`);
-const OUT = join(ROOT, 'src/lib/home/collection.generated.ts');
+const OUT = join(ROOT, 'src/features/home/components/collection.generated.ts');
 const BASE_URL = 'https://api.pphat.me';
 
 /** Features shown on the page, in order. `featured` is shown as the worked example. */

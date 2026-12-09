@@ -1023,7 +1023,7 @@ export function renderHome({ version, colo }: HomeViewProps): string {
 
     <div class="status"><span><i></i>api.pphat.me · rev v${v} · license MIT</span><span>© ${year} PPhat</span></div>
   </div>
-  <div class="wordmark" aria-hidden="true">API.PPHAT.ME</div>
+  <div class="wordmark" aria-hidden="true">DEVELOPMENT</div>
 </footer>
 
 </body>
