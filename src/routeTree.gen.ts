@@ -9,33 +9,43 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as featuresHomeRouteRouteImport } from './features/home/route'
 import { Route as featuresDocsRouteRouteImport } from './features/docs/route'
 
-const featuresDocsRouteRoute = featuresDocsRouteRouteImport.update({
+const featuresHomeRouteRoute = featuresHomeRouteRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const featuresDocsRouteRoute = featuresDocsRouteRouteImport.update({
+  id: '/docs',
+  path: '/docs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof featuresDocsRouteRoute
+  '/': typeof featuresHomeRouteRoute
+  '/docs': typeof featuresDocsRouteRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof featuresDocsRouteRoute
+  '/': typeof featuresHomeRouteRoute
+  '/docs': typeof featuresDocsRouteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof featuresDocsRouteRoute
+  '/': typeof featuresHomeRouteRoute
+  '/docs': typeof featuresDocsRouteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/docs'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/docs'
+  id: '__root__' | '/' | '/docs'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  featuresHomeRouteRoute: typeof featuresHomeRouteRoute
   featuresDocsRouteRoute: typeof featuresDocsRouteRoute
 }
 
@@ -45,6 +55,13 @@ declare module '@tanstack/react-router' {
       id: '/'
       path: '/'
       fullPath: '/'
+      preLoaderRoute: typeof featuresHomeRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs': {
+      id: '/docs'
+      path: '/docs'
+      fullPath: '/docs'
       preLoaderRoute: typeof featuresDocsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -52,6 +69,7 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  featuresHomeRouteRoute: featuresHomeRouteRoute,
   featuresDocsRouteRoute: featuresDocsRouteRoute,
 }
 export const routeTree = rootRouteImport
