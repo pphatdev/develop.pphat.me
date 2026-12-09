@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { renderHome } from '#/lib/home/home.view'
+import { renderHome } from '@/features/docs/components/home.view'
 
 const API_ORIGIN = 'https://api.pphat.me'
 

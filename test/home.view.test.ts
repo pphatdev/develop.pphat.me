@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { renderHome } from '../src/lib/home/home.view'
-import { COLLECTION } from '../src/lib/home/collection.generated'
+import { renderHome } from '../src/features/docs/components/home.view'
+import { COLLECTION } from '../src/features/docs/components/collection.generated'
 
 const html = renderHome({ version: '9.9.9', colo: 'SIN' })
 
