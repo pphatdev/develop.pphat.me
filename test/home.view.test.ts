@@ -9,7 +9,23 @@ describe('landing page', () => {
     expect(html.startsWith('<!DOCTYPE html>')).toBe(true)
     expect(html).toContain('rev v9.9.9')
     expect(html).toContain('colo SIN')
-    expect(html).not.toContain('<script')
+    // The only script tag is the JSON-LD data block, which never executes.
+    expect(html.match(/<script(?! type="application\/ld\+json">)/g)).toBeNull()
+  })
+
+  it('has the head tags search engines and link previews read', () => {
+    expect(html).toContain('<link rel="canonical" href="https://develop.pphat.me/">')
+    expect(html).toContain('<meta property="og:url" content="https://develop.pphat.me/">')
+    expect(html).toContain('<meta property="og:title" content="Behind the Science">')
+    expect(html).toMatch(/<meta name="description" content="[^"]{50,160}">/)
+  })
+
+  it('embeds valid schema.org data', () => {
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    expect(blocks).toHaveLength(1)
+    const data = JSON.parse(blocks[0][1])
+    expect(data['@context']).toBe('https://schema.org')
+    expect(data['@graph'].map((n: { '@type': string }) => n['@type'])).toEqual(['WebSite', 'WebAPI', 'Person'])
   })
 
   it('points at the API on its own host', () => {

@@ -32,6 +32,29 @@ const REPO = 'https://github.com/pphatdev/api.pphat.me';
 /** The API this page documents; it lives on its own host. */
 const API = 'https://api.pphat.me';
 
+/* ------------------------------------------------------------------- seo -- */
+
+/** Canonical URL of this page: api.pphat.me redirects browsers here. */
+const SITE = 'https://develop.pphat.me/';
+const SEO_TITLE = 'Behind the Science';
+const SEO_DESCRIPTION = "Docs for api.pphat.me, the REST API behind pphat.me: articles, projects, experiences, services and auth as JSON, served from Cloudflare's edge.";
+
+/**
+ * schema.org data for search engines. A JSON-LD block is data, not script: the CSP
+ * (`script-src 'none'`) still blocks every executable script on the page.
+ */
+const STRUCTURED_DATA = {
+    '@context': 'https://schema.org',
+    '@graph': [
+        { '@type': 'WebSite', '@id': `${SITE}#website`, url: SITE, name: 'api.pphat.me docs', description: SEO_DESCRIPTION, inLanguage: 'en', publisher: { '@id': 'https://pphat.me/#person' } },
+        { '@type': 'WebAPI', '@id': `${API}/#api`, name: 'api.pphat.me', url: API, description: 'REST API powering pphat.me: articles, projects, profile content and AI.', documentation: SITE, provider: { '@id': 'https://pphat.me/#person' } },
+        { '@type': 'Person', '@id': 'https://pphat.me/#person', name: 'Sophat LEAT', alternateName: 'PPhat', url: 'https://pphat.me', jobTitle: 'Senior Front End Developer', sameAs: ['https://github.com/pphatdev'] },
+    ],
+};
+
+/** JSON for a `<script type="application/ld+json">` block, with `<` escaped so it cannot close the tag. */
+const jsonLd = (data: unknown): string => JSON.stringify(data).replace(/</g, '\\u003c');
+
 /* --------------------------------------------------------------- helpers -- */
 
 const escapeHtml = (value: string): string =>
@@ -880,9 +903,24 @@ export function renderHome({ version, colo }: HomeViewProps): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>api.pphat.me — The API behind pphat.me</title>
-<meta name="description" content="REST API powering pphat.me: articles, projects, profile content and AI, served from Cloudflare's edge.">
+<title>${SEO_TITLE}</title>
+<meta name="description" content="${escapeHtml(SEO_DESCRIPTION)}">
+<link rel="canonical" href="${SITE}">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="author" content="Sophat LEAT (PPhat)">
+<meta name="theme-color" content="#0c1117">
 <meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="api.pphat.me">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="${SITE}">
+<meta property="og:title" content="${SEO_TITLE}">
+<meta property="og:description" content="${escapeHtml(SEO_DESCRIPTION)}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${SEO_TITLE}">
+<meta name="twitter:description" content="${escapeHtml(SEO_DESCRIPTION)}">
+<link rel="alternate" type="text/plain" title="llms.txt" href="${API}/llms.txt">
+<script type="application/ld+json">${jsonLd(STRUCTURED_DATA)}</script>
 <link rel="icon" href="${FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
