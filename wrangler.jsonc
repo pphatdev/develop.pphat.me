@@ -11,12 +11,8 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
-	"main": "./src/server.ts",
-	/**
-	 * pphat.dev is the site. develop.pphat.me can't be attached here: its zone, pphat.me, is
-	 * in another Cloudflare account, where the develop-pphat-me Worker on that hostname runs
-	 * src/redirect.ts and sends visitors (and search engines) to pphat.dev with a 301.
-	 */
+	"main": "@tanstack/react-start/server-entry",
+	/** The site's one domain. */
 	"routes": [
 		{ "pattern": "pphat.dev", "custom_domain": true }
 	],
