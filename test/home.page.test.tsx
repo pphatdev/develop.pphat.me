@@ -1,0 +1,117 @@
+import { describe, it, expect } from 'vitest'
+import { renderToString } from 'react-dom/server'
+import HomePage from '../src/features/home/components/HomePage'
+import { AGENTS, AGENT_PORTAL, AGENT_SEO, FAQS, PACKAGES, PROJECTS, SERVICES, STACK } from '../src/features/home/content'
+import { STORIES } from '../src/features/home/components/AgentBuild'
+import { SEO_DESCRIPTION, STRUCTURED_DATA, homeHead, jsonLd } from '../src/features/home/seo'
+
+const html = renderToString(<HomePage version="9.9.9" colo="SIN" />)
+const head = homeHead('/assets/home.css')
+
+describe('services page', () => {
+  it('server-renders the plain fallbacks of every effect', () => {
+    // Metal and the bot canvases paint only after hydration; the server sends usable markup.
+    expect(html).toContain('<a class="btn btn--primary" href="https://pphat.me/contact">Start a project</a>')
+    expect(html).toContain('beam-cta')
+    expect(html.match(/<canvas[^>]*data-bot-avatar/g)).toHaveLength(AGENTS.length)
+    expect(html).toContain('<span class="metal-line">built end to end.</span>')
+    expect(html).not.toMatch(/<script/)
+  })
+
+  it('renders the self-building portal at its opening frame, with every agent cursor at rest', () => {
+    expect(html).toContain('aria-roledescription="carousel"')
+    expect(html).toContain(`aria-label="Example build: ${AGENT_PORTAL.label}"`)
+    // The server sends only the current slide: one story, one build, no tabs.
+    expect(html.match(/class="ab-slide[ "]/g)).toHaveLength(1)
+    expect(html).toContain(`<span class="ab-story">${AGENT_PORTAL.label}</span>`)
+    expect(html).not.toContain('role="tab"')
+    // Prev / next arrows: prev is disabled on the first slide.
+    expect(html).toMatch(/<button[^>]*class="ab-arrow is-prev"[^>]*disabled=""/)
+    expect(html).toContain('aria-label="Next build"')
+    for (const l of [AGENT_SEO.label]) expect(html).not.toContain(`>${l}<`)
+    expect(html).toContain('Example build')
+    expect(html).toContain('Reading the brief')
+    expect(html).not.toContain(AGENT_PORTAL.done)
+    expect(html).toContain(AGENT_PORTAL.brief)
+    expect(html.match(/class="ab-cursor[ "]/g)).toHaveLength(AGENT_PORTAL.agents.length)
+    for (const a of AGENT_PORTAL.agents) expect(html).toContain(`<span class="ab-name">${a.name}</span>`)
+    expect(html).not.toContain('class="ab-say"')
+    expect(html).not.toContain('class="ab-burst"')
+    // Nothing is built yet: no hero, not published, the blocks wait in the dock.
+    expect(html).not.toContain('class="ab-hero"')
+    expect(html).not.toContain(`https://${AGENT_PORTAL.portal.url}`)
+    expect(html).not.toContain('is-live')
+    expect(html).toContain('ab-site-header is-out')
+    expect(html).toContain('ab-cards is-out')
+    for (const t of AGENT_PORTAL.tasks) expect(t.say.length).toBeGreaterThan(0)
+  })
+
+  it('scripts every story: each task taken in order, everything placed before the board clears', () => {
+    for (const st of STORIES) {
+      const times = st.script.map(([t]) => t)
+      expect(Math.max(...times)).toBeLessThan(st.loopMs)
+      // Run the script: every task starts, in order, and the story ends done.
+      let s = st.start
+      const seen: number[] = []
+      for (const [, step] of [...st.script].sort((a, b) => a[0] - b[0])) {
+        s = step(s)
+        if (seen[seen.length - 1] !== s.task) seen.push(s.task)
+      }
+      expect(seen).toEqual([...st.tasks.keys(), st.tasks.length])
+      expect(s.clearing).toBe(true)
+      expect(renderToString(<st.Board s={st.final} />)).not.toContain('ab-burst')
+    }
+  })
+
+  it('has the head tags search engines and link previews read', () => {
+    const meta = Object.fromEntries(head.meta.map((m) => [('property' in m ? m.property : 'name' in m ? m.name : 'title') as string, 'content' in m ? m.content : m.title]))
+    expect(meta['og:title']).toBe('PPhat · Web apps, APIs and AI agents')
+    expect(meta['og:url']).toBe('https://develop.pphat.me/')
+    expect(SEO_DESCRIPTION.length).toBeGreaterThanOrEqual(50)
+    expect(SEO_DESCRIPTION.length).toBeLessThanOrEqual(160)
+    expect(head.links).toContainEqual({ rel: 'canonical', href: 'https://develop.pphat.me/' })
+    expect(head.links.map((l) => l.href)).toContain('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap')
+  })
+
+  it('embeds valid schema.org data listing every service', () => {
+    const block = head.scripts[0]
+    expect(block.type).toBe('application/ld+json')
+    const data = JSON.parse(block.children)
+    expect(data['@graph'].map((n: { '@type': string }) => n['@type'])).toEqual(['WebSite', 'ProfessionalService', 'Person'])
+    expect(data['@graph'][1].hasOfferCatalog.itemListElement).toHaveLength(SERVICES.length)
+    expect(jsonLd(STRUCTURED_DATA)).not.toContain('<')
+  })
+
+  it('links only to absolute URLs and in-page anchors', () => {
+    expect(html).not.toMatch(/href="\/(?!\/)/)
+    expect(html).toContain('href="https://develop.pphat.me/docs"')
+    for (const id of ['services', 'work', 'stack', 'agents', 'pricing']) {
+      expect(html).toContain(`href="#${id}"`)
+      expect(html).toContain(`id="${id}"`)
+    }
+  })
+
+  it('shows every service, project, stack group, agent block and FAQ', () => {
+    for (const s of SERVICES) expect(html).toContain(`<h3>${s.title}</h3>`)
+    for (const p of PROJECTS) expect(html).toContain(`href="${p.url}"`)
+    for (const g of STACK) expect(html).toContain(`<th scope="row">${g.area}</th>`)
+    expect(html.match(/class="step-card"/g)).toHaveLength(AGENTS.length)
+    expect(html.match(/<details>/g)).toHaveLength(FAQS.length)
+  })
+
+  it('asks for a quote while no packages are priced', () => {
+    expect(PACKAGES).toHaveLength(0)
+    expect(html).toContain('Every project gets its own quote')
+    expect(html).not.toContain('price-card')
+  })
+
+  it('shows the API version and colo in the footer, with fallbacks', () => {
+    expect(html).toContain('v9.9.9<!-- --> · colo <!-- -->SIN')
+    expect(renderToString(<HomePage version="latest" />)).toContain('latest<!-- --> · colo <!-- -->auto')
+  })
+
+  it('publishes no email addresses or account data', () => {
+    expect(html).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)
+    expect(html).not.toMatch(/password_hash|refreshToken/)
+  })
+})

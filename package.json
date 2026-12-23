@@ -21,9 +21,13 @@
 		"@tanstack/react-router": "1.171.0",
 		"@tanstack/react-router-devtools": "1.167.5",
 		"@tanstack/react-start": "1.170.1",
+		"border-beam": "^1.4.1",
+		"bot-avatars": "^0.2.2",
+		"metal-fx": "^2.0.11",
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0",
-		"tailwindcss": "^4.1.18"
+		"tailwindcss": "^4.1.18",
+		"thinking-orbs": "^0.3.2"
 	},
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "^1.26.0",

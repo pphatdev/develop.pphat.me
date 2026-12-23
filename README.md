@@ -4,8 +4,8 @@ Landing page for [api.pphat.me](https://api.pphat.me), built with TanStack Start
 Cloudflare Workers through the Cloudflare Vite plugin. Browsers that open `https://api.pphat.me/`
 are redirected here; API clients still get the JSON welcome payload.
 
-The `/` route (`src/features/home/route.tsx`) returns the server-rendered, script-free page from
-`src/features/home/components/home.view.ts`. The page reads the API's version from `https://api.pphat.me/`, cached for 5 minutes.
+The `/` route (`src/features/home/route.tsx`) server-renders and hydrates the services page in
+`src/features/home/components/HomePage.tsx` (content in `content.ts`), with libraries.dev effects. The footer reads the API's version from `https://api.pphat.me/`, cached for 5 minutes.
 
 ## Scripts
 
