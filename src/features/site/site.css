@@ -297,7 +297,7 @@ a.card:hover { background: #1c1c1c; }
 
 /* Hero title: the second line carries the metal; MetalText sizes itself from the font */
 .pp-site .metal-line { display: inline-block; }
-/* Hero: self-building canvas (Border beam md around the card, Thinking orbs on the status).
+/* Hero: self-building canvas (Thinking orbs on the status).
    Board geometry is set inline in cqw (1 board unit = 0.1cqw); this block is the look. */
 /* Scroll zoom + carousel. AgentBuild sets --w (the slide's full width) and --vw (viewport
    without scrollbar) on the stage, and scales .ab-zoom for the zoom. The carousel bleeds to the viewport's
@@ -352,34 +352,15 @@ a.card:hover { background: #1c1c1c; }
 }
 .pp-site .ab-slide-peek { position: absolute; inset: 0; z-index: 4; border: 0; border-radius: 24px; background: none; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .pp-site .ab-slide { transition: none; } }
-/* The card slides up into place on page load. On a wrapper: the beam animates its own element. */
-/* Pinned once fully zoomed: AgentBuild sets its top and the stage's extra scroll room */
-.pp-site .agent-build-rise { position: sticky; top: 24px; animation: ab-rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) 1250ms both; }
-.pp-site .agent-build-beam { position: relative; width: 100%; border-radius: 24px; text-align: left; }
-/* Beam: a 1.5px ring (masked to the border) around a conic gradient that spins on the
-   compositor. It only fades with opacity. No glow behind the card. */
-.pp-site .ab-beam {
-  position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: 0; transition: opacity 700ms ease;
-}
-.pp-site .ab-beam-spin {
-  position: absolute; left: 50%; top: 50%; width: 130%; aspect-ratio: 1; translate: -50% -50%;
-  background: conic-gradient(from 0deg, transparent 0 62%, rgba(85, 207, 255, 0.25) 72%, #55cfff 84%, #b79cff 93%, transparent 100%);
-  animation: ab-spin 3.2s linear infinite; animation-play-state: paused; will-change: transform;
-}
-.pp-site .agent-build-beam.is-active .ab-beam { opacity: 1; }
-.pp-site .agent-build-beam.is-active .ab-beam-spin { animation-play-state: running; }
-.pp-site .agent-build-beam > .agent-build { position: relative; z-index: 1; }
-@keyframes ab-spin { to { transform: rotate(1turn); } }
-@media (prefers-reduced-motion: reduce) { .pp-site .ab-beam-spin { animation: none; } }
+/* The card slides up into place on page load, on a wrapper so the zoom keeps its own transform. */
+.pp-site .agent-build-rise { animation: ab-rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) 1250ms both; }
 @keyframes ab-rise {
   from { opacity: 0; transform: translateY(72px) scale(0.98); filter: blur(4px); }
   to { opacity: 1; transform: none; filter: none; }
 }
 @media (prefers-reduced-motion: reduce) { .pp-site .agent-build-rise { animation: none; } }
 .pp-site .agent-build {
+  position: relative; width: 100%; margin: 0; text-align: left;
   display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 18px; border-radius: 24px;
   background: var(--card-bg); box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), var(--card-ring);
 }

@@ -5,11 +5,9 @@
  * scrolls to it. Each slide is one story with its one build; it replays, never moving on.
  * The stories live in ./build, on a shared engine (./build/engine.tsx).
  *
- * Effects follow the libraries-dev decision rules:
- * - A border beam around the card while the agents work (well over 3s); it fades out when
- *   a story is done. Our own, compositor-only (see Beam), in the look of border-beam's md.
- * - Thinking orbs (size 20) beside the status, in the state that matches the current task.
- *   Every task stays on screen for over 2s, the minimum for an orb.
+ * Effects follow the libraries-dev decision rules: thinking orbs (size 20) beside the status,
+ * in the state that matches the current task. Every task stays on screen for over 2s, the
+ * minimum for an orb.
  *
  * Scrolling zooms the card: it starts at the page column's width and, by the time it sits
  * fully in view, spans the viewport less two peeks, where the previous and next stories show
@@ -17,12 +15,12 @@
  * narrow screens).
  *
  * On the server and before hydration the board shows the first story's opening frame (empty,
- * cursors parked). Only the centred slide plays. The section is magnetic: a scroll that stops
- * close to the full-zoom position glides there. Under prefers-reduced-motion
- * each story shows finished with the cursors at rest.
+ * cursors parked). Only the centred slide plays; page scrolling only zooms, never changes the
+ * story or moves the page. Under prefers-reduced-motion each story shows finished with the
+ * cursors at rest.
  */
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { ThinkingOrb } from 'thinking-orbs';
 import { BUILD_AGENTS } from '../content';
 import { AgentCursor, box, DOCK, FRAME, u, type BaseScene, type Story } from './build/engine';
@@ -71,43 +69,25 @@ const PEEK = (vw: number) => Math.min(vw * 0.06, 120);
  * have no room to grow: the scale stays 1. `is-zoomed` (most of the way in) fades in the
  * neighbours, once, instead of on every frame. The card is never taller than the window.
  *
- * Once fully zoomed the card pins (sticky) and the page keeps scrolling under it for one
- * stretch (`PIN`) per further story: crossing the middle of a stretch slides to the next
- * story, scrolling back slides back, and after the last one the page carries on. With
- * `magnet`, a scroll that stops near the full-zoom position, heading toward it, glides there,
- * and one that stops inside the pin settles on its story's spot: the section is magnetic.
- * Returns `pinTo(i)`, which scrolls the page to story i's spot when the card is pinned, so
- * the arrows and swipes keep the page and the slide in step.
+ * Page scrolling only zooms: it never pins the card or changes the story (that is the
+ * carousel's job: arrows, peeks, swipe), and it never moves the page by itself.
  */
-function useZoom(ref: RefObject<HTMLElement | null>, magnet: boolean, onSlide: RefObject<(i: number) => void>) {
-    const pinTo = useRef<(i: number) => void>(() => {});
+function useZoom(ref: RefObject<HTMLElement | null>) {
     useEffect(() => {
         const el = ref.current;
         const zoom = el?.querySelector<HTMLElement>('.ab-zoom');
-        const rise = el?.querySelector<HTMLElement>('.agent-build-rise');
         const track = el?.querySelector<HTMLElement>('.ab-carousel');
-        if (!el || !zoom || !rise) return;
-        const n = STORIES.length;
+        if (!el || !zoom) return;
         let frame = 0;
         let s0 = 1;
         let top = 0;
         let h = 0;
         let vh = 0;
-        let pin = 0;
         let last = -1;
-        let slide = 0;
         const gap = () => Math.max(24, (vh - h) / 2);
-        const endY = () => Math.max(0, top - gap());
-        /** The story the page's scroll position points at, in the pin. */
-        const slideAt = (y: number) => (pin ? Math.max(0, Math.min(n - 1, Math.round((y - endY()) / pin))) : 0);
         const update = () => {
             frame = 0;
             const y = window.scrollY;
-            const at = slideAt(y);
-            if (at !== slide) {
-                slide = at;
-                onSlide.current(at);
-            }
             const end = top - gap();
             const p = end <= 0 ? 1 : Math.min(1, Math.max(0, y / end));
             if (Math.abs(p - last) < 0.001) return;
@@ -117,46 +97,6 @@ function useZoom(ref: RefObject<HTMLElement | null>, magnet: boolean, onSlide: R
             el.style.marginBottom = scale === 1 ? '' : `${(-(1 - scale) * h).toFixed(1)}px`;
             el.classList.toggle('is-zoomed', p > 0.6);
         };
-        // Magnet: when a scroll settles close to the full-zoom position while moving toward
-        // it, glide the rest of the way. Never pulls against the direction of travel.
-        let lastY = window.scrollY;
-        let dir = 0;
-        const heading = () => {
-            const y = window.scrollY;
-            if (y !== lastY) dir = Math.sign(y - lastY);
-            lastY = y;
-        };
-        let from = window.scrollY;
-        const settle = () => {
-            const y = window.scrollY;
-            const start = from;
-            from = y;
-            if (!magnet) return;
-            const end = endY();
-            const last = end + (n - 1) * pin;
-            // Stopped inside the pin: page one story in the direction of travel, so a single
-            // wheel tick slides to the next one. Coming in from above lands on the first
-            // story, from below on the last.
-            if (pin && y > end + 1 && y < last - 1) {
-                const k = (y - end) / pin;
-                const i = start < end - 1 ? 0 : start > last + 1 ? n - 1 : dir < 0 ? Math.floor(k) : Math.ceil(k);
-                window.scrollTo({ top: end + i * pin, behavior: 'smooth' });
-                return;
-            }
-            const d = end - y;
-            if (Math.abs(d) < 2 || Math.abs(d) > vh * 0.4 || Math.sign(d) !== dir) return;
-            window.scrollTo({ top: end, behavior: 'smooth' });
-        };
-        pinTo.current = (i) => {
-            const y = window.scrollY;
-            const end = endY();
-            if (!pin || y < end - 2 || y > end + (n - 1) * pin + 2) return;
-            slide = i;
-            window.scrollTo({ top: end + i * pin, behavior: magnet ? 'smooth' : 'auto' });
-        };
-        let settleTimer = 0;
-        const onSettle = () => { clearTimeout(settleTimer); settleTimer = window.setTimeout(settle, 140); };
-        const endEvent = 'onscrollend' in window;
         const layout = () => {
             frame = 0;
             const vw = document.documentElement.clientWidth;
@@ -183,18 +123,10 @@ function useZoom(ref: RefObject<HTMLElement | null>, magnet: boolean, onSlide: R
             if (track) track.scrollLeft = slot * (w1 + GAP);
             h = zoom.offsetHeight; // layout height: transforms don't change it
             top = el.getBoundingClientRect().top + window.scrollY;
-            // The pin: the card sticks where it is fully zoomed, for one stretch per story.
-            pin = Math.round(vh * 0.7);
-            rise.style.top = `${gap()}px`;
-            // Real height, not padding: sticky stays inside its parent's content box.
-            el.style.height = `${h + (n - 1) * pin}px`;
-            slide = slideAt(window.scrollY);
             last = -1;
             update();
         };
         const onScroll = () => {
-            heading();
-            if (!endEvent) onSettle();
             if (!frame) frame = requestAnimationFrame(update);
         };
         const onResize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(layout); };
@@ -203,19 +135,14 @@ function useZoom(ref: RefObject<HTMLElement | null>, magnet: boolean, onSlide: R
         const ro = new ResizeObserver(onResize);
         ro.observe(zoom);
         window.addEventListener('scroll', onScroll, { passive: true });
-        if (endEvent) window.addEventListener('scrollend', settle);
         window.addEventListener('resize', onResize);
         return () => {
             cancelAnimationFrame(frame);
-            clearTimeout(settleTimer);
-            window.removeEventListener('scrollend', settle);
             ro.disconnect();
             window.removeEventListener('scroll', onScroll);
             window.removeEventListener('resize', onResize);
-            pinTo.current = () => {};
         };
-    }, [ref, magnet, onSlide]);
-    return pinTo;
+    }, [ref]);
 }
 
 /** False while the element is off screen or the tab is hidden: nothing needs to animate. */
@@ -291,67 +218,45 @@ function Card({ story, s, live, running, run }: CardProps) {
     const current = live && s.task >= 0 && !done ? tasks[s.task] : null;
     const status = done ? story.done : current ? `Task ${s.task + 1} of ${tasks.length}` : 'Reading the brief';
     return (
-        <Beam live={live} active={running && !done}>
-            <figure className="agent-build" aria-label={`Example build: ${story.label}`}>
-                <figcaption className="agent-build-head">
-                    <span className="card-label">Example build</span>
-                    <span className="ab-story">{story.label}</span>
-                    <span className="ab-presence" aria-hidden="true">
-                        {BUILD_AGENTS.map((a) => (
-                            <i key={a.id} className={current?.agent === a.id ? 'is-active' : undefined} style={{ '--agent': a.color } as CSSProperties} title={a.name}>{a.name[0]}</i>
-                        ))}
-                    </span>
-                    <span className={`agent-build-state${done ? ' is-done' : ''}`}>
-                        {current && running && <ThinkingOrb state={current.orb} size={20} theme="dark" aria-hidden="true" />}
-                        {status}
-                    </span>
-                </figcaption>
-                <p className="agent-build-brief"><span>Brief</span>{story.brief}</p>
-
-                <div className="ab-board" role="img" aria-label={story.aria}>
-                    <div className="ab-frame" style={box(FRAME.x, FRAME.y, FRAME.w, FRAME.h)} />
-
-                    <div className={`ab-layer${s.clearing ? ' is-clearing' : ''}`} key={live ? `run-${run}` : 'still'}>
-                        <Board s={s} />
-                    </div>
-
-                    <div className="ab-dock" style={box(0, DOCK.y, 1000, DOCK.h)}>
-                        <span className="ab-dock-label" style={{ left: u(60) }}>Blocks</span>
-                        {story.dock.map((c) => (
-                            <span key={c.key} className="ab-chip" style={{ left: u(c.x), width: u(c.w) }}>
-                                {c.swatch && <i className="ab-chip-swatch" />}
-                                {c.label}
-                            </span>
-                        ))}
-                    </div>
-
-                    {BUILD_AGENTS.map((a) => {
-                        const c = s.cursors[a.id];
-                        return <AgentCursor key={a.id} id={a.id} c={c} ghost={c.carry ? <Ghost kind={c.carry} /> : null} />;
-                    })}
-                </div>
-            </figure>
-        </Beam>
-    );
-}
-
-/**
- * The beam around the centred card, built for the compositor. The border-beam library
- * animates a CSS custom property that feeds a conic gradient under masks and blur filters,
- * so every frame repainted the whole card (1–2 fps in a software renderer while a story
- * played). Here a masked ring holds a conic gradient that spins with `transform: rotate`
- * and fades with `opacity` (no glow): the GPU moves layers, nothing repaints. Neighbours get the same wrapper without the ring.
- */
-function Beam({ live, active, children }: { live: boolean; active: boolean; children: ReactNode }) {
-    return (
-        <div className={`agent-build-beam${live && active ? ' is-active' : ''}`}>
-            {live && (
-                <span className="ab-beam" aria-hidden="true">
-                    <span className="ab-beam-spin" />
+        <figure className="agent-build" aria-label={`Example build: ${story.label}`}>
+            <figcaption className="agent-build-head">
+                <span className="card-label">Example build</span>
+                <span className="ab-story">{story.label}</span>
+                <span className="ab-presence" aria-hidden="true">
+                    {BUILD_AGENTS.map((a) => (
+                        <i key={a.id} className={current?.agent === a.id ? 'is-active' : undefined} style={{ '--agent': a.color } as CSSProperties} title={a.name}>{a.name[0]}</i>
+                    ))}
                 </span>
-            )}
-            {children}
-        </div>
+                <span className={`agent-build-state${done ? ' is-done' : ''}`}>
+                    {current && running && <ThinkingOrb state={current.orb} size={20} theme="dark" aria-hidden="true" />}
+                    {status}
+                </span>
+            </figcaption>
+            <p className="agent-build-brief"><span>Brief</span>{story.brief}</p>
+
+            <div className="ab-board" role="img" aria-label={story.aria}>
+                <div className="ab-frame" style={box(FRAME.x, FRAME.y, FRAME.w, FRAME.h)} />
+
+                <div className={`ab-layer${s.clearing ? ' is-clearing' : ''}`} key={live ? `run-${run}` : 'still'}>
+                    <Board s={s} />
+                </div>
+
+                <div className="ab-dock" style={box(0, DOCK.y, 1000, DOCK.h)}>
+                    <span className="ab-dock-label" style={{ left: u(60) }}>Blocks</span>
+                    {story.dock.map((c) => (
+                        <span key={c.key} className="ab-chip" style={{ left: u(c.x), width: u(c.w) }}>
+                            {c.swatch && <i className="ab-chip-swatch" />}
+                            {c.label}
+                        </span>
+                    ))}
+                </div>
+
+                {BUILD_AGENTS.map((a) => {
+                    const c = s.cursors[a.id];
+                    return <AgentCursor key={a.id} id={a.id} c={c} ghost={c.carry ? <Ghost kind={c.carry} /> : null} />;
+                })}
+            </div>
+        </figure>
     );
 }
 
@@ -360,9 +265,7 @@ export default function AgentBuild() {
     const reduced = usePrefersReducedMotion();
     const stage = useRef<HTMLDivElement>(null);
     const track = useRef<HTMLDivElement>(null);
-    // Scrolling the page through the pinned card slides from story to story.
-    const slideTo = useRef<(i: number) => void>(() => {});
-    const pinTo = useZoom(stage, mounted && !reduced, slideTo);
+    useZoom(stage);
     // Only the centred slide plays, and only while the card is on screen.
     const active = useOnScreen(stage);
     const running = mounted && !reduced && active;
@@ -381,7 +284,6 @@ export default function AgentBuild() {
             const step = (slide?.offsetWidth ?? 1) + GAP;
             const i = Math.max(0, Math.min(STORIES.length - 1, Math.round(el.scrollLeft / step)));
             pickRef.current(i);
-            pinTo.current(i);
         };
         if ('onscrollend' in window) {
             el.addEventListener('scrollend', settle);
@@ -400,12 +302,6 @@ export default function AgentBuild() {
         if (!el || !first || i < 0 || i >= STORIES.length) return;
         pick(i);
         el.scrollTo({ left: i * (first.offsetWidth + GAP), behavior: reduced ? 'auto' : 'smooth' });
-    };
-    slideTo.current = slide;
-    /** From the arrows and peeks: slide, and keep the page's place in the pin in step. */
-    const go = (i: number) => {
-        slide(i);
-        pinTo.current(i);
     };
 
     return (
@@ -429,7 +325,7 @@ export default function AgentBuild() {
                                             <Card story={st} s={live ? s : st.final} live={live} running={running} run={run} />
                                         </div>
                                         {!live && (
-                                            <button type="button" className="ab-slide-peek" onClick={() => go(i)} aria-label={`Show the ${st.label} build`} />
+                                            <button type="button" className="ab-slide-peek" onClick={() => slide(i)} aria-label={`Show the ${st.label} build`} />
                                         )}
                                     </div>
                                 );
@@ -437,10 +333,10 @@ export default function AgentBuild() {
                         </div>
                     </div>
                     <div className="ab-nav">
-                        <button type="button" className="ab-arrow is-prev" aria-label="Previous build" aria-controls="ab-carousel" disabled={index === 0} onClick={() => go(index - 1)}>
+                        <button type="button" className="ab-arrow is-prev" aria-label="Previous build" aria-controls="ab-carousel" disabled={index === 0} onClick={() => slide(index - 1)}>
                             <Chevron />
                         </button>
-                        <button type="button" className="ab-arrow is-next" aria-label="Next build" aria-controls="ab-carousel" disabled={index === STORIES.length - 1} onClick={() => go(index + 1)}>
+                        <button type="button" className="ab-arrow is-next" aria-label="Next build" aria-controls="ab-carousel" disabled={index === STORIES.length - 1} onClick={() => slide(index + 1)}>
                             <Chevron />
                         </button>
                     </div>
