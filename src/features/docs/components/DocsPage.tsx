@@ -14,7 +14,7 @@ import { SiteFooter, SiteNav, SkipLink } from '@/features/site/components/SiteCh
 import CodeBlock from './CodeBlock';
 
 const API = 'https://api.pphat.me';
-const SITE = 'https://develop.pphat.me/';
+const SITE = 'https://pphat.dev/';
 
 /** The page's sections, in order. Sidebar, footer and the active-section tracker read this list. */
 export const SECTIONS = [

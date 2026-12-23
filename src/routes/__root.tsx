@@ -7,7 +7,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'develop.pphat.me' },
+      { title: 'pphat.dev' },
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
   }),

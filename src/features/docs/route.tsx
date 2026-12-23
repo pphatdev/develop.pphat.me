@@ -5,7 +5,7 @@ import { SITE_FONT_LINKS } from '@/features/site/components/SiteChrome'
 import siteCss from '@/features/site/site.css?url'
 import docsCss from '@/features/docs/docs.css?url'
 
-const URL = 'https://develop.pphat.me/docs'
+const URL = 'https://pphat.dev/docs'
 const TITLE = 'API docs · api.pphat.me'
 const DESCRIPTION = 'Get started with api.pphat.me: base URL, Bearer authentication, pagination, rate limits, llms.txt and every endpoint, with curl examples.'
 

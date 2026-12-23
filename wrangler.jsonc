@@ -9,8 +9,13 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
-	"main": "@tanstack/react-start/server-entry",
+	"main": "./src/server.ts",
+	/**
+	 * pphat.dev is the site. develop.pphat.me stays attached only so src/redirect.ts can send
+	 * its visitors (and search engines) to pphat.dev with a 301.
+	 */
 	"routes": [
+		{ "pattern": "pphat.dev", "custom_domain": true },
 		{ "pattern": "develop.pphat.me", "custom_domain": true }
 	],
 	"observability": {

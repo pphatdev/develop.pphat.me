@@ -66,10 +66,10 @@ describe('services page', () => {
   it('has the head tags search engines and link previews read', () => {
     const meta = Object.fromEntries(head.meta.map((m) => [('property' in m ? m.property : 'name' in m ? m.name : 'title') as string, 'content' in m ? m.content : m.title]))
     expect(meta['og:title']).toBe('PPhat · Web apps, APIs and AI agents')
-    expect(meta['og:url']).toBe('https://develop.pphat.me/')
+    expect(meta['og:url']).toBe('https://pphat.dev/')
     expect(SEO_DESCRIPTION.length).toBeGreaterThanOrEqual(50)
     expect(SEO_DESCRIPTION.length).toBeLessThanOrEqual(160)
-    expect(head.links).toContainEqual({ rel: 'canonical', href: 'https://develop.pphat.me/' })
+    expect(head.links).toContainEqual({ rel: 'canonical', href: 'https://pphat.dev/' })
     expect(head.links.map((l) => l.href)).toContain('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap')
   })
 
@@ -84,7 +84,7 @@ describe('services page', () => {
 
   it('links only to absolute URLs and in-page anchors', () => {
     expect(html).not.toMatch(/href="\/(?!\/)/)
-    expect(html).toContain('href="https://develop.pphat.me/docs"')
+    expect(html).toContain('href="https://pphat.dev/docs"')
     for (const id of ['services', 'work', 'stack', 'agents', 'pricing']) {
       expect(html).toContain(`href="#${id}"`)
       expect(html).toContain(`id="${id}"`)
