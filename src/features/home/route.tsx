@@ -1,12 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { renderHome } from '@/features/home/components/home.view'
-
-const API_ORIGIN = 'https://api.pphat.me'
+import { createServerFn } from '@tanstack/react-start'
+import { getRequest } from '@tanstack/react-start/server'
+import HomePage from '@/features/home/components/HomePage'
+import { API } from '@/features/home/seo'
+import { homeHead } from '@/features/home/seo'
+import siteCss from '@/features/site/site.css?url'
 
 /** The API's live version, read from its JSON root (cached at the edge for 5 minutes). */
 async function apiVersion(): Promise<string> {
   try {
-    const res = await fetch(`${API_ORIGIN}/`, {
+    const res = await fetch(`${API}/`, {
       headers: { Accept: 'application/json' },
       cf: { cacheTtl: 300, cacheEverything: true },
     } as RequestInit)
@@ -18,27 +21,25 @@ async function apiVersion(): Promise<string> {
   }
 }
 
+/** Footer data: the API version and the Cloudflare data center serving this request. */
+const getServing = createServerFn({ method: 'GET' }).handler(async () => {
+  const colo = (getRequest() as Request & { cf?: { colo?: string } }).cf?.colo
+  return { version: await apiVersion(), colo }
+})
+
 /**
- * The landing page is a static, script-free HTML document (CSS + SVG animation only),
- * rendered on the server and returned as-is rather than through React.
+ * The services page. Server-rendered React, hydrated so the libraries-dev effects
+ * (Liquid metal, Border beam, Bot avatars) can run; the CSP with a per-request
+ * script nonce is set in src/router.tsx.
  */
 export const Route = createFileRoute('/')({
-  server: {
-    handlers: {
-      GET: async ({ request }) => {
-        const colo = (request as Request & { cf?: { colo?: string } }).cf?.colo
-        const html = renderHome({ version: await apiVersion(), colo })
-        return new Response(html, {
-          headers: {
-            'Content-Type': 'text/html; charset=utf-8',
-            'Cache-Control': 'public, max-age=300',
-            'Content-Security-Policy':
-              "default-src 'self'; script-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-            'X-Content-Type-Options': 'nosniff',
-            'Referrer-Policy': 'strict-origin-when-cross-origin',
-          },
-        })
-      },
-    },
-  },
+  loader: () => getServing(),
+  staleTime: 5 * 60_000,
+  head: () => homeHead(siteCss),
+  component: Home,
 })
+
+function Home() {
+  const { version, colo } = Route.useLoaderData()
+  return <HomePage version={version} colo={colo} />
+}
