@@ -16,6 +16,6 @@ The `/` route (`src/features/home/route.tsx`) server-renders and hydrates the se
 | `pnpm dev` | Dev server on http://localhost:3000 |
 | `pnpm build` / `pnpm preview` | Build, then serve the built Worker locally |
 | `pnpm test` | Unit tests for the page |
-| `pnpm deploy` | Build and `wrangler deploy` (custom domain `pphat.dev`; `develop.pphat.me` is attached in the pphat.me zone's account) |
+| `pnpm deploy` | Build and `wrangler deploy` (custom domains `pphat.dev`, and `develop.pphat.me` for the redirect; both zones live in the pphat.kits account) |
 | `pnpm docs:home [path]` | Regenerate `src/features/home/components/collection.generated.ts` from the api.pphat.me collection (default `../api.pphat.me`) |
 | `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts` after changing `wrangler.jsonc` |
