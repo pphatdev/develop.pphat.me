@@ -5,18 +5,20 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "develop-pphat-me",
+	/** The account that owns the pphat.dev zone (Workers Builds deploys here). */
+	"account_id": "cae95731b286bb187335715de7b15b20",
 	"compatibility_date": "2026-12-01",
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
 	"main": "./src/server.ts",
 	/**
-	 * pphat.dev is the site. develop.pphat.me stays attached only so src/redirect.ts can send
-	 * its visitors (and search engines) to pphat.dev with a 301.
+	 * pphat.dev is the site. develop.pphat.me can't be attached here: its zone, pphat.me, is
+	 * in another Cloudflare account, where the develop-pphat-me Worker on that hostname runs
+	 * src/redirect.ts and sends visitors (and search engines) to pphat.dev with a 301.
 	 */
 	"routes": [
-		{ "pattern": "pphat.dev", "custom_domain": true },
-		{ "pattern": "develop.pphat.me", "custom_domain": true }
+		{ "pattern": "pphat.dev", "custom_domain": true }
 	],
 	"observability": {
 		"enabled": true
