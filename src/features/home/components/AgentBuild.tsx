@@ -11,13 +11,13 @@
  *
  * Scrolling zooms the card: it starts at the page column's width and, by the time it sits
  * fully in view, spans the viewport less two peeks, where the previous and next stories show
- * as slides to its left and right. Prev and next arrows sit on the card's edges (below it on
- * narrow screens).
+ * as slides to its left and right. Then the card pins and scrolling the page slides it from
+ * story to story (see useZoom). Clicking a neighbour's peeking edge scrolls the page to it.
  *
  * On the server and before hydration the board shows the first story's opening frame (empty,
- * cursors parked). Only the centred slide plays; page scrolling only zooms, never changes the
- * story or moves the page. Under prefers-reduced-motion each story shows finished with the
- * cursors at rest.
+ * cursors parked). Only the centred slide plays. Under prefers-reduced-motion each story
+ * shows finished with the cursors at rest, there is no pin, and the peeks and swipe change
+ * the story.
  */
 
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
@@ -58,44 +58,82 @@ const GAP = 24;
 const PEEK = (vw: number) => Math.min(vw * 0.06, 120);
 
 /**
- * Scroll-linked zoom, 0 → 1: 0 with the page at the top, 1 once the card has risen to where
- * it fits the viewport at full size (centred, or 24px from the top when taller).
+ * Scroll-linked zoom, then a pin that scrolls through the stories.
  *
- * Built for the compositor: the slides are laid out once at their full width (`--w`: the
- * viewport less two peeks) and `.ab-zoom` is scaled down from that (to the page column's
- * width at 0), so scrolling changes one transform and never re-lays out the boards. A negative
- * margin gives back the height the scale takes away. Layout is read only on resize; a scroll
- * frame does arithmetic and writes only when the progress moved. Narrow screens (< 900px)
- * have no room to grow: the scale stays 1. `is-zoomed` (most of the way in) fades in the
- * neighbours, once, instead of on every frame. The card is never taller than the window.
+ * Zoom, 0 → 1: 0 with the page at the top, 1 once the card has risen to where it fits the
+ * viewport at full size (centred, or 24px from the top when taller). Built for the
+ * compositor: the slides are laid out once at their full width (`--w`: the viewport less two
+ * peeks) and `.ab-zoom` is scaled down from that (to the page column's width at 0), so
+ * scrolling changes one transform and never re-lays out the boards. A negative margin gives
+ * back the height the scale takes away. Layout is read only on resize; a scroll frame does
+ * arithmetic and writes only what moved. Narrow screens (< 900px) have no room to grow: the
+ * scale stays 1. `is-zoomed` (most of the way in) fades in the neighbours, once.
  *
- * Page scrolling only zooms: it never pins the card or changes the story (that is the
- * carousel's job: arrows, peeks, swipe), and it never moves the page by itself.
+ * Pin (with `scrub`): once fully zoomed the card sticks, and the page scrolls under it for
+ * one stretch (`PIN_VH` of the window) per further story. The carousel follows the page
+ * one to one (scrubbed, never animated by itself, so nothing holds the page or pulls it
+ * anywhere): each stretch holds the story still at its ends and slides to the next one in
+ * the middle. The slide nearest the centre is the one that plays (`onSlide`). After the last
+ * story the page carries on. Returns `pinTo(i)`: scroll the page to story i's spot, for the
+ * peeks.
+ *
+ * Without `scrub` (reduced motion) there is no pin: the carousel scrolls by itself (peeks,
+ * swipe) and page scrolling only zooms.
  */
-function useZoom(ref: RefObject<HTMLElement | null>) {
+const PIN_VH = 0.9;
+/** Share of each stretch, at each end, where the story holds still. */
+const HOLD = 0.18;
+
+function useZoom(ref: RefObject<HTMLElement | null>, scrub: boolean, onSlide: RefObject<(i: number) => void>) {
+    const pinTo = useRef<(i: number) => void>(() => {});
     useEffect(() => {
         const el = ref.current;
         const zoom = el?.querySelector<HTMLElement>('.ab-zoom');
+        const rise = el?.querySelector<HTMLElement>('.agent-build-rise');
         const track = el?.querySelector<HTMLElement>('.ab-carousel');
-        if (!el || !zoom) return;
+        if (!el || !zoom || !rise || !track) return;
+        const n = STORIES.length;
         let frame = 0;
         let s0 = 1;
         let top = 0;
         let h = 0;
         let vh = 0;
-        let last = -1;
+        let step = 0;
+        let pin = 0;
+        let lastP = -1;
+        let lastPos = -1;
+        let slide = -1;
         const gap = () => Math.max(24, (vh - h) / 2);
+        const endY = () => Math.max(0, top - gap());
+        /** Page scroll → carousel position, in slides: holds at each story, eased between. */
+        const posAt = (y: number) => {
+            const k = Math.min(n - 1, Math.max(0, (y - endY()) / pin));
+            const i = Math.min(n - 2, Math.floor(k));
+            const t = Math.min(1, Math.max(0, (k - i - HOLD) / (1 - 2 * HOLD)));
+            return i + t * t * (3 - 2 * t);
+        };
         const update = () => {
             frame = 0;
             const y = window.scrollY;
-            const end = top - gap();
+            const end = endY();
             const p = end <= 0 ? 1 : Math.min(1, Math.max(0, y / end));
-            if (Math.abs(p - last) < 0.001) return;
-            last = p;
-            const scale = s0 + (1 - s0) * p;
-            zoom.style.transform = scale === 1 ? '' : `scale(${scale.toFixed(4)})`;
-            el.style.marginBottom = scale === 1 ? '' : `${(-(1 - scale) * h).toFixed(1)}px`;
-            el.classList.toggle('is-zoomed', p > 0.6);
+            if (Math.abs(p - lastP) >= 0.001) {
+                lastP = p;
+                const scale = s0 + (1 - s0) * p;
+                zoom.style.transform = scale === 1 ? '' : `scale(${scale.toFixed(4)})`;
+                el.style.marginBottom = scale === 1 ? '' : `${(-(1 - scale) * h).toFixed(1)}px`;
+                el.classList.toggle('is-zoomed', p > 0.6);
+            }
+            if (!pin) return;
+            const pos = posAt(y);
+            if (Math.abs(pos - lastPos) < 0.0005) return;
+            lastPos = pos;
+            track.scrollLeft = pos * step;
+            const at = Math.round(pos);
+            if (at !== slide) {
+                slide = at;
+                onSlide.current(at);
+            }
         };
         const layout = () => {
             frame = 0;
@@ -119,17 +157,31 @@ function useZoom(ref: RefObject<HTMLElement | null>) {
                 }
             }
             s0 = w0 / w1;
-            const slot = Number(track?.dataset.index ?? 0);
-            if (track) track.scrollLeft = slot * (w1 + GAP);
+            step = w1 + GAP;
             h = zoom.offsetHeight; // layout height: transforms don't change it
+            if (scrub) {
+                // The pin: the card sticks where it is fully zoomed, for one stretch per story.
+                // Real height, not padding: sticky stays inside its parent's content box.
+                pin = Math.round(vh * PIN_VH);
+                rise.style.top = `${gap()}px`;
+                el.style.height = `${h + (n - 1) * pin}px`;
+            } else {
+                track.scrollLeft = Number(track.dataset.index ?? 0) * step;
+            }
             top = el.getBoundingClientRect().top + window.scrollY;
-            last = -1;
+            lastP = -1;
+            lastPos = -1;
             update();
+        };
+        pinTo.current = (i) => {
+            if (!pin) return;
+            window.scrollTo({ top: endY() + i * pin, behavior: 'smooth' });
         };
         const onScroll = () => {
             if (!frame) frame = requestAnimationFrame(update);
         };
         const onResize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(layout); };
+        el.classList.toggle('is-pinned', scrub);
         layout();
         // Fonts and the neighbours (added on hydration) change the height after the first read.
         const ro = new ResizeObserver(onResize);
@@ -141,8 +193,13 @@ function useZoom(ref: RefObject<HTMLElement | null>) {
             ro.disconnect();
             window.removeEventListener('scroll', onScroll);
             window.removeEventListener('resize', onResize);
+            el.classList.remove('is-pinned');
+            el.style.height = '';
+            rise.style.top = '';
+            pinTo.current = () => {};
         };
-    }, [ref]);
+    }, [ref, scrub, onSlide]);
+    return pinTo;
 }
 
 /** False while the element is off screen or the tab is hidden: nothing needs to animate. */
@@ -217,6 +274,7 @@ function Card({ story, s, live, running, run }: CardProps) {
     const done = s.task >= tasks.length;
     const current = live && s.task >= 0 && !done ? tasks[s.task] : null;
     const status = done ? story.done : current ? `Task ${s.task + 1} of ${tasks.length}` : 'Reading the brief';
+    const carried = new Set(Object.values(s.cursors).map((c) => c.carry));
     return (
         <figure className="agent-build" aria-label={`Example build: ${story.label}`}>
             <figcaption className="agent-build-head">
@@ -234,6 +292,19 @@ function Card({ story, s, live, running, run }: CardProps) {
             </figcaption>
             <p className="agent-build-brief"><span>Brief</span>{story.brief}</p>
 
+            {/* The plan: one step per task, in its agent's colour; done, current, still to come. */}
+            <ol className="ab-steps" aria-hidden="true">
+                {tasks.map((t, i) => {
+                    const agent = BUILD_AGENTS.find((a) => a.id === t.agent)!;
+                    const state = i < s.task || done ? 'is-done' : current && i === s.task ? 'is-now' : '';
+                    return (
+                        <li key={t.say} className={state || undefined} style={{ '--agent': agent.color } as CSSProperties}>
+                            <span className="ab-step-text"><b>{agent.name}</b>{t.say}</span>
+                        </li>
+                    );
+                })}
+            </ol>
+
             <div className="ab-board" role="img" aria-label={story.aria}>
                 <div className="ab-frame" style={box(FRAME.x, FRAME.y, FRAME.w, FRAME.h)} />
 
@@ -244,7 +315,11 @@ function Card({ story, s, live, running, run }: CardProps) {
                 <div className="ab-dock" style={box(0, DOCK.y, 1000, DOCK.h)}>
                     <span className="ab-dock-label" style={{ left: u(60) }}>Blocks</span>
                     {story.dock.map((c) => (
-                        <span key={c.key} className="ab-chip" style={{ left: u(c.x), width: u(c.w) }}>
+                        <span
+                            key={c.key}
+                            className={`ab-chip${carried.has(c.key) ? ' is-lifted' : c.used?.(s) ? ' is-used' : ''}`}
+                            style={{ left: u(c.x), width: u(c.w) }}
+                        >
                             {c.swatch && <i className="ab-chip-swatch" />}
                             {c.label}
                         </span>
@@ -265,20 +340,23 @@ export default function AgentBuild() {
     const reduced = usePrefersReducedMotion();
     const stage = useRef<HTMLDivElement>(null);
     const track = useRef<HTMLDivElement>(null);
-    useZoom(stage);
     // Only the centred slide plays, and only while the card is on screen.
     const active = useOnScreen(stage);
     const running = mounted && !reduced && active;
     const { index, s, run, pick } = useStories(mounted, reduced, active);
     const pickRef = useRef(pick);
     pickRef.current = pick;
+    // Page scrolling moves through the stories (the pin), except under reduced motion.
+    const scrub = mounted && !reduced;
+    const pinTo = useZoom(stage, scrub, pickRef);
 
     // The carousel is a native horizontal scroller that snaps a slide to the centre: swipe,
-    // trackpad, shift-wheel or the arrows. When a scroll settles, the slide nearest the
+    // trackpad, shift-wheel or a click on a peek. When a scroll settles, the slide nearest the
     // centre is the one that plays. One listener for the component's life.
     useEffect(() => {
         const el = track.current;
-        if (!el || !mounted) return;
+        // While pinned the page drives the carousel, and `useZoom` picks the story.
+        if (!el || !mounted || scrub) return;
         const settle = () => {
             const slide = el.querySelector<HTMLElement>('.ab-slide');
             const step = (slide?.offsetWidth ?? 1) + GAP;
@@ -293,13 +371,17 @@ export default function AgentBuild() {
         const on = () => { clearTimeout(timer); timer = window.setTimeout(settle, 120); };
         el.addEventListener('scroll', on, { passive: true });
         return () => { clearTimeout(timer); el.removeEventListener('scroll', on); };
-    }, [mounted]);
+    }, [mounted, scrub]);
 
-    /** Bring slide i to the centre and play it straight away. */
+    /** Bring slide i to the centre: while pinned, by scrolling the page to its spot. */
     const slide = (i: number) => {
         const el = track.current;
         const first = el?.querySelector<HTMLElement>('.ab-slide');
         if (!el || !first || i < 0 || i >= STORIES.length) return;
+        if (scrub) {
+            pinTo.current(i);
+            return;
+        }
         pick(i);
         el.scrollTo({ left: i * (first.offsetWidth + GAP), behavior: reduced ? 'auto' : 'smooth' });
     };
@@ -332,24 +414,8 @@ export default function AgentBuild() {
                             })}
                         </div>
                     </div>
-                    <div className="ab-nav">
-                        <button type="button" className="ab-arrow is-prev" aria-label="Previous build" aria-controls="ab-carousel" disabled={index === 0} onClick={() => slide(index - 1)}>
-                            <Chevron />
-                        </button>
-                        <button type="button" className="ab-arrow is-next" aria-label="Next build" aria-controls="ab-carousel" disabled={index === STORIES.length - 1} onClick={() => slide(index + 1)}>
-                            <Chevron />
-                        </button>
-                    </div>
                 </div>
             </div>
         </div>
-    );
-}
-
-function Chevron() {
-    return (
-        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-            <path d="M8 4.5 13.5 10 8 15.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
     );
 }

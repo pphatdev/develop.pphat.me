@@ -60,12 +60,14 @@ export interface BaseScene {
 export type Step<S> = (s: S) => S;
 
 /** A block in the dock: `x` and `w` in board units. */
-export interface Chip {
+export interface Chip<S extends BaseScene = BaseScene> {
     key: string;
     label: string;
     x: number;
     w: number;
     swatch?: boolean;
+    /** True once the block is on the board: the dock ticks it off. */
+    used?: (s: S) => boolean;
 }
 
 export interface Story<S extends BaseScene = BaseScene> {
@@ -83,7 +85,7 @@ export interface Story<S extends BaseScene = BaseScene> {
     /** The finished frame (reduced motion). */
     final: S;
     script: [number, Step<S>][];
-    dock: Chip[];
+    dock: Chip<S>[];
     /** What rides along with a cursor dragging the block `kind`. */
     Ghost: (p: { kind: string }) => ReactNode;
     /** The story's blocks inside the board's layer. */
@@ -98,7 +100,7 @@ function parked(): BaseScene['cursors'] {
 export const baseScene = (): BaseScene => ({ cursors: parked(), task: -1, burst: false, clearing: false });
 
 /** The tools a story's script is written with. Call `finish` last, then read `ev`. */
-export function scriptKit<S extends BaseScene>(tasks: readonly BuildTask[], dock: Chip[]) {
+export function scriptKit<S extends BaseScene>(tasks: readonly BuildTask[], dock: Chip<S>[]) {
     const ev: [number, Step<S>][] = [];
     const cur = (id: BuildAgentId, patch: Partial<Cursor>): Step<S> => (s) => ({
         ...s,

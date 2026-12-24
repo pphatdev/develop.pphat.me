@@ -9,7 +9,7 @@
 
 import type { CSSProperties } from 'react';
 import { AGENT_PORTAL } from '../../content';
-import { baseScene, box, Burst, scriptKit, type BaseScene, type Chip, type Story } from './engine';
+import { baseScene, box, Burst, scriptKit, u, type BaseScene, type Chip, type Story } from './engine';
 
 const { tasks, blocks, portal, brief, done, label } = AGENT_PORTAL;
 
@@ -25,30 +25,32 @@ interface Scene extends BaseScene {
     published: boolean;
 }
 
-/** Board units (1000 × 625). The browser window fills the frame's inside. */
+/** Board units (1000 × 625). The browser window: a tab strip, a toolbar, then the page. */
 const G = {
-    browser: { x: 60, y: 56, w: 880, h: 424 },
+    browser: { x: 60, y: 22, w: 880, h: 458 },
+    /** Tab strip and toolbar heights, from the window's top. */
+    chrome: { tabs: 30, bar: 40 },
     header: { x: 80, y: 112, w: 840, h: 48 },
     hero: { x: 80, y: 176, w: 840, h: 148 },
     /** Inside the hero, from its top-left. */
     title: { x: 28, y: 26 },
     sub: { x: 28, y: 72, w: 420 },
-    cta: { x: 28, y: 94, w: 150, h: 36 },
+    cta: { x: 28, y: 96, w: 124, h: 32 },
     art: { x: 600, y: 18, w: 220, h: 112 },
     cards: { x: 80, y: 340, w: 840, h: 124 },
     grab: { header: { x: 40, y: 24 }, cards: { x: 40, y: 30 }, swatch: { x: 24, y: 24 } },
     swatch: 48,
 } as const;
 
-const DOCK: Chip[] = [
-    { key: 'header', label: blocks.header, x: 150, w: 130 },
-    { key: 'cards', label: blocks.cards, x: 294, w: 160 },
-    { key: 'swatch', label: blocks.swatch, x: 468, w: 170, swatch: true },
+const DOCK: Chip<Scene>[] = [
+    { key: 'header', label: blocks.header, x: 150, w: 104, used: (s) => s.header },
+    { key: 'cards', label: blocks.cards, x: 266, w: 132, used: (s) => s.cards },
+    { key: 'swatch', label: blocks.swatch, x: 410, w: 146, swatch: true, used: (s) => s.brand },
 ];
 
 const ctaCenter = { x: G.hero.x + G.cta.x + G.cta.w / 2, y: G.hero.y + G.cta.y + G.cta.h / 2 };
-/** The Publish button sits at the right of the browser bar. */
-const publishCenter = { x: G.browser.x + G.browser.w - 66, y: G.browser.y + 20 };
+/** The Publish button sits at the right of the toolbar, under the tab strip. */
+const publishCenter = { x: G.browser.x + G.browser.w - 48, y: G.browser.y + G.chrome.tabs + G.chrome.bar / 2 };
 const TYPE_MS = 40;
 
 const LOOP_MS = 17500;
@@ -118,6 +120,15 @@ function script() {
     return ev;
 }
 
+/** A 16 × 16 toolbar glyph, stroked. */
+function BrowserIcon({ d, dim }: { d: string; dim?: boolean }) {
+    return (
+        <svg className={`ab-icon${dim ? ' is-dim' : ''}`} viewBox="0 0 16 16" aria-hidden="true">
+            <path d={d} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+    );
+}
+
 function Header({ style, className = '' }: { style?: CSSProperties; className?: string }) {
     return (
         <div className={`ab-site-header ${className}`} style={style}>
@@ -150,9 +161,29 @@ function Board({ s }: { s: Scene }) {
     return (
         <>
             <div className="ab-browser" style={box(G.browser.x, G.browser.y, G.browser.w, G.browser.h)}>
-                <span className="ab-browser-bar">
-                    <i /><i /><i />
-                    <span className={`ab-address${s.published ? ' is-live' : ''}`}><b />{s.published ? `https://${portal.url}` : portal.draft}</span>
+                {/* Tab strip: window buttons, one tab that takes the site's name once its header is in */}
+                <span className="ab-tabs" style={{ height: u(G.chrome.tabs) }}>
+                    <span className="ab-lights"><i /><i /><i /></span>
+                    <span className="ab-tab">
+                        <b className={`ab-favicon${s.header ? ' is-set' : ''}`} />
+                        <span>{s.header ? portal.brand : portal.newTab}</span>
+                        <em>×</em>
+                    </span>
+                    <span className="ab-tab-new">+</span>
+                </span>
+                {/* Toolbar: back, forward, reload, the address, and the story's Publish button */}
+                <span className="ab-browser-bar" style={{ top: u(G.chrome.tabs), height: u(G.chrome.bar) }}>
+                    <span className="ab-browser-nav">
+                        <BrowserIcon d="M10 4 6 8l4 4" />
+                        <BrowserIcon d="m6 4 4 4-4 4" dim />
+                        <BrowserIcon d="M12.5 8A4.5 4.5 0 1 1 11 4.6M12.5 3v2.5H10" />
+                    </span>
+                    <span className={`ab-address${s.published ? ' is-live' : ''}`}>
+                        {s.published
+                            ? <BrowserIcon d="M5 7V5.5a3 3 0 0 1 6 0V7M4 7h8v6H4z" />
+                            : <BrowserIcon d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12ZM8 7.5V11M8 5v.01" />}
+                        <span>{s.published ? <><em>https://</em>{portal.url}</> : portal.draft}</span>
+                    </span>
                     <span className={`ab-publish${s.brand ? ' is-brand' : ''}${s.published ? ' is-live' : ''}`}>{s.published ? '✓ Live' : portal.publish}</span>
                 </span>
             </div>
