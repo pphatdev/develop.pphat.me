@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import HomePage from '../src/features/home/components/HomePage'
-import { AGENTS, AGENT_PORTAL, AGENT_SEO, FAQS, PACKAGES, PROJECTS, SERVICES, STACK } from '../src/features/home/content'
+import { AGENTS, AGENT_PORTAL, AGENT_SEO, FAQS, PACKAGES, PROJECTS, SERVICES, STACK, TEAM } from '../src/features/home/content'
 import { STORIES } from '../src/features/home/components/AgentBuild'
 import { SEO_DESCRIPTION, STRUCTURED_DATA, homeHead, jsonLd } from '../src/features/home/seo'
 
@@ -97,6 +97,22 @@ describe('services page', () => {
     for (const g of STACK) expect(html).toContain(`<th scope="row">${g.area}</th>`)
     expect(html.match(/class="step-card"/g)).toHaveLength(AGENTS.length)
     expect(html.match(/<details>/g)).toHaveLength(FAQS.length)
+  })
+
+  it('gives every section a scroll path', () => {
+    const paths = { services: 'down', work: 'diagonal', stack: 'curve', agents: 'left', team: 'hook', pricing: 'curve', faq: 'down', contact: 'down' }
+    for (const [id, path] of Object.entries(paths)) expect(html).toMatch(new RegExp(`id="${id}" data-scroll="${path}"`))
+  })
+
+  it('shows the team section with every member', () => {
+    expect(html).toContain('id="team-title">Meet my team</h2>')
+    expect(html.match(/class="card team-card"/g)).toHaveLength(TEAM.length)
+    for (const m of TEAM) {
+      expect(html).toContain(`<p>${m.role.replace(/&/g, '&amp;')}</p>`)
+      if (m.photo) expect(html).toContain(`src="${m.photo.replace(/&/g, '&amp;')}"`)
+      if (m.url) expect(html).toContain(`href="${m.url}"`)
+    }
+    expect(html.match(/class="team-photo( team-photo--initial)?"/g)).toHaveLength(TEAM.length)
   })
 
   it('asks for a quote while no packages are priced', () => {

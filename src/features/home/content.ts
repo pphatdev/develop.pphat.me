@@ -34,6 +34,16 @@ export interface AgentBlock {
     link?: { label: string; url: string };
 }
 
+/** One person on the team, shown in "Meet my team". */
+export interface TeamMember {
+    name: string;
+    role: string;
+    /** Square photo: an absolute URL or a path in public/, e.g. "/team/sophat.jpg". Without one, the card shows the name's initial. */
+    photo?: string;
+    /** The person's own site; makes the card a link. */
+    url?: string;
+}
+
 /** One priced package. `price` is shown as written, e.g. "$1,200" or "From $600". */
 export interface Package {
     /** The `Service.id` this package belongs to. */
@@ -177,6 +187,27 @@ export const AGENTS: AgentBlock[] = [
  *   summary: 'One page that explains your product and collects leads.',
  *   features: ['Responsive build', 'SEO set-up', 'Analytics'], featured: true }
  */
+export const TEAM: TeamMember[] = [
+    {
+        name: 'LEAT Sophat (PPhat)',
+        role: 'Senior Front-end Developer & UI/UX Designer',
+        photo: 'https://github.com/pphatdev.png?size=128',
+        url: 'https://pphat.me',
+    },
+    {
+        name: 'HUN Sopheak',
+        role: 'Web Developer & DevOps Engineer',
+        photo: 'https://github.com/Sopheak-HUN.png?size=128',
+        url: 'https://sopheak.dev',
+    },
+    {
+        name: 'SUON Sokkean',
+        role: 'Backend Developer',
+        photo: 'https://github.com/Sokkean.png?size=128',
+        url: 'https://sokkean.site',
+    },
+];
+
 export const PACKAGES: Package[] = [];
 
 /** A Thinking orbs state, picked to match what an agent is doing. */
