@@ -210,6 +210,12 @@ export const TEAM: TeamMember[] = [
         photo: 'https://github.com/Sokkean.png?size=128',
         url: 'https://sokkean.site',
     },
+    {
+        name: 'SOUN Sochea',
+        role: 'QA Engineer',
+        photo: 'https://github.com/socheasoun.png?size=128',
+        url: 'https://github.com/socheasoun',
+    },
 ];
 
 export const PACKAGES: Package[] = [];

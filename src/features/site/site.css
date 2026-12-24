@@ -198,10 +198,16 @@ body:has(.pp-site)::before, body:has(.pp-site)::after { display: none; }
 .hero-avatars { display: flex; }
 .hero-avatars img {
   width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--card-bg);
-  box-shadow: 0 0 0 2px var(--bg); transition: margin 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 0 0 2px var(--bg);
 }
-.hero-avatars img + img { margin-left: -10px; }
-@media (hover: hover) { .hero-proof:hover .hero-avatars img + img { margin-left: -2px; } }
+.hero-avatars > * { display: block; border-radius: 50%; transition: margin 300ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 200ms ease; }
+.hero-avatars > * + * { margin-left: -10px; }
+.hero-avatars a:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--text); outline-offset: 2px; }
+@media (hover: hover) {
+  .hero-proof:hover .hero-avatars > * + * { margin-left: -2px; }
+  .hero-avatars a:hover { position: relative; z-index: 1; transform: translateY(-2px); }
+}
+.hero-proof-text:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .hero-proof-text { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 18px; color: var(--text-muted); }
 .hero-proof-text b { font-size: 14px; font-weight: 500; color: var(--text); }
 /* Stack marquee: a label between two fading rules, then the tools scrolling left, faded at

@@ -34,17 +34,22 @@ const SlideCta = ({ href, children }: { href: string; children: string }) => (
     </a>
 );
 
-/** The team's faces beside the CTA, linking to the Team section. */
+/** The team's faces beside the CTA: each face links to that person's site, the text to the Team section. */
 const TeamProof = () => (
-    <a className="hero-proof" href="#team">
-        <span className="hero-avatars" aria-hidden="true">
-            {TEAM.filter((m) => m.photo).map((m) => <img key={m.name} src={m.photo} alt="" width={40} height={40} decoding="async" />)}
+    <div className="hero-proof">
+        <span className="hero-avatars">
+            {TEAM.filter((m) => m.photo).map((m) => {
+                const img = <img src={m.photo} alt={m.url ? '' : m.name} width={40} height={40} decoding="async" />;
+                return m.url
+                    ? <a key={m.name} href={m.url} aria-label={m.name} title={m.name}>{img}</a>
+                    : <span key={m.name} title={m.name}>{img}</span>;
+            })}
         </span>
-        <span className="hero-proof-text">
+        <a className="hero-proof-text" href="#team">
             <b>A team of {TEAM.length}</b>
             <span>{PROJECT_COUNT} projects shipped</span>
-        </span>
-    </a>
+        </a>
+    </div>
 );
 
 /** The stack, scrolling under the hero: two copies of the list, the second only for the loop. */
