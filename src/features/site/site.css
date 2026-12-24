@@ -283,9 +283,11 @@ body:has(.pp-site)::before, body:has(.pp-site)::after { display: none; }
 /* Chips */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
-  display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 50px;
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 50px;
   background: var(--chip-bg); font-size: 12px; font-weight: 500; color: var(--text-body);
 }
+.chip:has(svg) { padding-left: 8px; }
+.chip svg { flex: none; color: var(--icon-color); }
 
 /* Section blocks */
 .section { width: 100%; max-width: 1008px; margin: 88px auto 0; scroll-margin-top: 24px; }
