@@ -12,6 +12,8 @@ export interface Service {
     blurb: string;
     features: string[];
     stack: string[];
+    /** The one service card to highlight (Border beam, Pulse outside). */
+    featured?: boolean;
 }
 
 export interface Project {
@@ -78,6 +80,7 @@ export const REGISTRY_URL = 'https://registry.pphat.me';
 export const SERVICES: Service[] = [
     {
         id: 'frontend',
+        featured: true,
         title: 'Front-end web apps',
         blurb: 'Fast, responsive and accessible interfaces in React and Next.js.',
         features: [
