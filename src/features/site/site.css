@@ -230,9 +230,10 @@ body:has(.pp-site)::before, body:has(.pp-site)::after { display: none; }
 .marquee-track { display: flex; flex: none; gap: var(--gap); margin: 0; padding: 0; list-style: none; animation: marquee 42s linear infinite; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 .marquee-track li {
-  display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 50px; white-space: nowrap;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); font-size: 13px; font-weight: 500; color: var(--text-muted);
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 12px; border-radius: 50px; white-space: nowrap;
+  font-size: 13px; font-weight: 500; color: var(--text-muted);
 }
+.marquee-track li svg { flex: none; color: var(--icon-color); } /* logos with no colour of their own */
 @keyframes marquee { to { transform: translateX(calc(-100% - var(--gap))); } }
 @media (prefers-reduced-motion: reduce) {
   .marquee { flex-wrap: wrap; justify-content: center; mask-image: none; }
@@ -392,6 +393,34 @@ a.team-join:focus-visible { outline: 2px solid var(--icon-color); outline-offset
 }
 .quote-card { align-items: center; text-align: center; padding: 40px 24px; }
 .quote-card .btn { margin-top: 16px; }
+/* No packages yet: three Step cards on how a quote works, then a panel with the ask on the
+   left and a row per service on the right (each opens the contact form on that service) */
+.quote-steps { list-style: none; margin: 0; padding: 0; }
+.quote-panel {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: center; margin-top: 24px; padding: 32px;
+  border-radius: 24px; background: var(--card-bg); box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), var(--card-ring);
+}
+.quote-panel-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.quote-panel-copy h3 { font-size: 20px; line-height: 28px; font-weight: 500; color: var(--text); text-wrap: balance; }
+.quote-panel-copy p { max-width: 380px; font-size: 14px; line-height: 22px; color: var(--text-muted); text-wrap: pretty; }
+.quote-panel-copy .btn { margin-top: 12px; }
+.quote-services { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.quote-services a {
+  display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 12px; color: var(--text-body);
+  transition: background-color var(--duration-quick) ease;
+}
+.quote-services a > span { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.quote-services b { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text); }
+.quote-services small { font-size: 13px; line-height: 18px; color: var(--text-muted); }
+.quote-services svg { flex: none; fill: none; stroke: rgba(237, 237, 237, 0.6); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--duration-quick) ease, transform var(--duration-fast) var(--ease-smooth-out); }
+.quote-services li + li { box-shadow: inset 0 1px 0 0 var(--nav-line); }
+.quote-services a:focus-visible { outline: 2px solid var(--icon-color); outline-offset: 2px; }
+@media (hover: hover) {
+  .quote-services a:hover { background: rgba(255, 255, 255, 0.04); }
+  .quote-services a:hover svg { stroke: var(--text); transform: translateX(3px); }
+}
+@media (max-width: 900px) { .quote-panel { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+@media (max-width: 639px) { .quote-panel { padding: 20px; } .quote-services a { padding: 12px; } }
 
 /* FAQ accordion (no-script form) */
 .faq { max-width: 686px; margin: 0 auto; }
@@ -1109,7 +1138,7 @@ a.team-join:focus-visible { outline: 2px solid var(--icon-color); outline-offset
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     /* :where() keeps this at the specificity of `.pp-site [data-scroll]`, so the rules below win. */
-    .pp-site [data-scroll] :where(.section-head, .grid > *, .table-wrap, .quote-card, .workflow-frame, .stack-copy, .stack-wall, .team-line, .contact-banner, .contact-card, .faq > details, .section-more),
+    .pp-site [data-scroll] :where(.section-head, .grid > *, .table-wrap, .quote-card, .quote-panel, .workflow-frame, .stack-copy, .stack-wall, .team-line, .contact-banner, .contact-card, .faq > details, .section-more),
     .pp-site [data-scroll] > :where(.buttons) {
       --n: 0;
       animation: scroll-down linear both;
@@ -1123,7 +1152,7 @@ a.team-join:focus-visible { outline: 2px solid var(--icon-color); outline-offset
     .pp-site #contact :is(.contact-banner, .contact-card) { animation-range: entry 0% entry 100%; }
 
     .pp-site [data-scroll="diagonal"] :is(.section-head, .grid > *, .section-more) { animation-name: scroll-diagonal; }
-    .pp-site [data-scroll="curve"] :is(.section-head, .grid > *, .table-wrap, .quote-card, .workflow-frame, .stack-copy, .stack-wall) { animation-name: scroll-curve; }
+    .pp-site [data-scroll="curve"] :is(.section-head, .grid > *, .table-wrap, .quote-card, .quote-panel, .workflow-frame, .stack-copy, .stack-wall) { animation-name: scroll-curve; }
     .pp-site [data-scroll="left"] :is(.section-head, .grid > *) { animation-name: scroll-left; }
     .pp-site [data-scroll="hook"] :is(.section-head, .grid > *, .team-line) { animation-name: scroll-hook; }
   }

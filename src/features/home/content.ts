@@ -167,6 +167,7 @@ export const STACK: StackGroup[] = [
     { area: 'Design', tools: ['Figma'] },
     { area: 'Hosting', tools: ['Cloudflare Workers', 'Vercel', 'Netlify'] },
     { area: 'Testing', tools: ['Vitest', 'Zod'] },
+    { area: 'AI agents', tools: ['Claude Code', 'Claude', 'Gemini', 'GPT'] },
 ];
 
 export const AGENTS: AgentBlock[] = [

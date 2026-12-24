@@ -15,8 +15,8 @@ import type { CSSProperties } from 'react';
 import AnimatedBeamFanIn from '@/components/shadcn-space/animated-beam/animated-beam-04';
 import { BackToTop, SiteFooter, SiteNav, SkipLink } from '@/features/site/components/SiteChrome';
 import AgentBuild from './AgentBuild';
-import ContactSection from './ContactSection';
-import StackSection from './StackSection';
+import ContactSection, { CONTACT_SERVICE_EVENT } from './ContactSection';
+import StackSection, { ToolLogo } from './StackSection';
 import TeamSection from './TeamSection';
 import { AgentAvatar, BeamCard, MetalBadgeLabel, MetalHeadline } from './effects';
 import FluidCursor from './FluidCursor';
@@ -63,7 +63,7 @@ const StackMarquee = () => (
         <div className="marquee">
             {[0, 1].map((copy) => (
                 <ul className="marquee-track" key={copy} aria-label={copy ? undefined : 'Tech stack'} aria-hidden={copy ? true : undefined}>
-                    {STACK_TOOLS.map((t) => <li key={t}>{t}</li>)}
+                    {STACK_TOOLS.map((t) => <li key={t}><ToolLogo tool={t} size={16} />{t}</li>)}
                 </ul>
             ))}
         </div>
@@ -103,19 +103,56 @@ function PackageCard({ p }: { p: Package }) {
     );
 }
 
+/** How a quote works, shown in Pricing while there are no packages. */
+const QUOTE_STEPS = [
+    { title: 'Tell me about it', text: 'What you’re building, who it’s for and when you need it. A few lines is enough.' },
+    { title: 'Get questions and a price', text: 'I reply with the questions that shape the work, then a price for it.' },
+    { title: 'Agree and start', text: 'When the price and the dates work for you, the build begins.' },
+];
+
 function Pricing() {
     const groups = SERVICES
         .map((service) => ({ service, packages: PACKAGES.filter((p) => p.service === service.id) }))
         .filter((g) => g.packages.length > 0);
     return (
         <section className="section" id="pricing" data-scroll="curve" aria-labelledby="pricing-title">
-            <SectionHead id="pricing" title="Pricing" sub="Clear packages with the features listed. Need something else? Ask for a quote." />
+            <SectionHead
+                id="pricing"
+                title="Pricing"
+                sub={groups.length === 0 ? 'No fixed packages: every project is priced on its own. Here’s how a quote works.' : 'Clear packages with the features listed. Need something else? Ask for a quote.'}
+            />
             {groups.length === 0 ? (
-                <div className="card quote-card">
-                    <h3>Every project gets its own quote</h3>
-                    <p>Tell me what you’re building and when you need it. I’ll reply with questions and a price.</p>
-                    <a className="btn btn--secondary" href={CONTACT_URL}>Ask for a quote</a>
-                </div>
+                <>
+                    <ol className="grid grid--3 quote-steps">
+                        {QUOTE_STEPS.map((st, i) => (
+                            <li className="step-card" key={st.title}>
+                                <span className="step-num" aria-hidden="true">{i + 1}</span>
+                                <h3>{st.title}</h3>
+                                <p>{st.text}</p>
+                            </li>
+                        ))}
+                    </ol>
+                    <div className="quote-panel">
+                        <div className="quote-panel-copy">
+                            <h3>Every project gets its own quote</h3>
+                            <p>Tell me what you’re building and when you need it. I’ll reply with questions and a price.</p>
+                            <a className="btn btn--secondary" href="#contact">Ask for a quote</a>
+                        </div>
+                        <ul className="quote-services" aria-label="Ask about a service">
+                            {SERVICES.map((sv) => (
+                                <li key={sv.id}>
+                                    <a href="#contact" onClick={() => window.dispatchEvent(new CustomEvent(CONTACT_SERVICE_EVENT, { detail: sv.id }))}>
+                                        <span>
+                                            <b>{sv.title}</b>
+                                            <small>{sv.blurb}</small>
+                                        </span>
+                                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </>
             ) : groups.map((g) => (
                 <div className="price-group" key={g.service.id}>
                     <h3>{g.service.title}</h3>

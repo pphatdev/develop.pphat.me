@@ -10,7 +10,7 @@ import { STACK } from '../content';
 import { STACK_ICONS } from '../stackIcons';
 
 /** Which areas share a row; areas not named here join the last row. */
-const ROW_AREAS = [['Front end'], ['Design', 'Testing'], ['Back end'], ['Databases'], ['Hosting']];
+const ROW_AREAS = [['Front end'], ['Design', 'Testing', 'AI agents'], ['Back end'], ['Databases'], ['Hosting']];
 
 const ROWS = ROW_AREAS.map((areas, i) => {
     const groups = STACK.filter((g) => areas.includes(g.area) || (i === ROW_AREAS.length - 1 && !ROW_AREAS.flat().includes(g.area)));
@@ -20,13 +20,17 @@ const ROWS = ROW_AREAS.map((areas, i) => {
 /** At least this many tiles in one copy of a row, so a copy is wider than the wall. */
 const MIN_TILES = 8;
 
-function Tile({ tool }: { tool: string }) {
+/** A tool's logo from STACK_ICONS, or null when there is none. Decorative: the name is nearby. */
+export function ToolLogo({ tool, size }: { tool: string; size: number }) {
     const icon = STACK_ICONS[tool];
+    if (!icon) return null;
+    return <svg viewBox="0 0 24 24" width={size} height={size} fill={icon.color ?? 'currentColor'} aria-hidden="true"><path d={icon.path} /></svg>;
+}
+
+function Tile({ tool }: { tool: string }) {
     return (
         <li className="stack-tile" title={tool}>
-            {icon
-                ? <svg viewBox="0 0 24 24" width="32" height="32" fill={icon.color ?? 'currentColor'}><path d={icon.path} /></svg>
-                : <span className="stack-tile-initial">{tool.charAt(0)}</span>}
+            {STACK_ICONS[tool] ? <ToolLogo tool={tool} size={32} /> : <span className="stack-tile-initial">{tool.charAt(0)}</span>}
         </li>
     );
 }
