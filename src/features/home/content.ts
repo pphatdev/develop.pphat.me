@@ -212,7 +212,7 @@ export const TEAM: TeamMember[] = [
     },
     {
         name: 'SOUN Sochea',
-        role: 'QA Engineer',
+        role: 'Senior QA Engineer',
         photo: 'https://github.com/socheasoun.png?size=128',
         url: 'https://github.com/socheasoun',
     },
