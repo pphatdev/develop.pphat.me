@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import HomePage from '../src/features/home/components/HomePage'
-import { AGENTS, AGENT_PORTAL, AGENT_SEO, FAQS, PACKAGES, PROJECTS, SERVICES, STACK, TEAM } from '../src/features/home/content'
+import { AGENTS, AGENT_PORTAL, AGENT_SEO, EMAIL, FAQS, PACKAGES, PROJECTS, SERVICES, STACK, TEAM } from '../src/features/home/content'
 import { STORIES } from '../src/features/home/components/AgentBuild'
 import { SEO_DESCRIPTION, STRUCTURED_DATA, homeHead, jsonLd } from '../src/features/home/seo'
 
@@ -124,8 +124,10 @@ describe('services page', () => {
     expect(renderToString(<HomePage version="latest" />)).toContain('latest<!-- --> · colo <!-- -->auto')
   })
 
-  it('publishes no email addresses or account data', () => {
-    expect(html).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)
+  it('publishes only the public contact email, and no account data', () => {
+    // The contact section links the address from pphat.me/contact; nothing else may appear.
+    expect(html).toContain(`href="mailto:${EMAIL}"`)
+    expect(html.split(EMAIL).join('')).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)
     expect(html).not.toMatch(/password_hash|refreshToken/)
   })
 })

@@ -64,6 +64,8 @@ export interface Faq {
 }
 
 export const CONTACT_URL = 'https://pphat.me/contact';
+/** The public contact address, as published on pphat.me/contact; the only email on the page. */
+export const EMAIL = 'info.sophat@gmail.com';
 export const PROJECTS_URL = 'https://pphat.me/projects';
 export const GITHUB_URL = 'https://github.com/pphatdev';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/pphatdev';
