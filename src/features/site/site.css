@@ -79,7 +79,26 @@ body:has(.pp-site)::before, body:has(.pp-site)::after { display: none; }
 }
 
 /* Hero */
-.hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 72px 0 32px; }
+.hero { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 88px 0 32px; }
+/* Depth behind the title: a soft blue-violet glow, and the story board's dot grid fading out
+   from the middle. Both sit under the content and ignore the pointer. */
+.hero::before, .hero::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; left: 50%; translate: -50% 0;
+  animation: hero-aura 1600ms ease 200ms both;
+}
+.hero::before {
+  top: -40px; width: min(1100px, 100vw); height: 620px;
+  background:
+    radial-gradient(40% 46% at 38% 42%, rgba(85, 207, 255, 0.11), transparent 70%),
+    radial-gradient(38% 44% at 64% 46%, rgba(183, 156, 255, 0.10), transparent 70%);
+  filter: blur(8px);
+}
+.hero::after {
+  top: 0; width: min(1240px, 100vw); height: 560px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.2px); background-size: 24px 24px;
+  mask-image: radial-gradient(52% 60% at 50% 42%, #000 20%, transparent 75%);
+}
+@keyframes hero-aura { from { opacity: 0; } }
 .hero-badge {
   display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 24px;
   background: var(--card-bg); box-shadow: var(--badge-shadow);
@@ -87,10 +106,15 @@ body:has(.pp-site)::before, body:has(.pp-site)::after { display: none; }
 }
 .hero-badge b { font-weight: 500; color: var(--text); }
 .hero-badge-dim { color: #939393; margin-left: 4px; }
-.hero h1 { margin-top: 8px; max-width: 720px; font-size: 42px; line-height: 45px; letter-spacing: -0.005em; }
-.subtitle { margin-top: 12px; max-width: 520px; font-size: 16px; line-height: 24px; color: var(--text-muted); }
+/* Sizes in step with MetalHeadline's font (effects.tsx): 56/60, 46/50 at 900px and under, 34/40 under 640px */
+.hero h1 { margin-top: 14px; max-width: 900px; font-size: 56px; line-height: 60px; letter-spacing: -0.022em; }
+.hero h1 .metal-line { letter-spacing: normal; } /* the canvas draws without tracking; the fallback matches it */
+.subtitle { margin-top: 20px; max-width: 560px; font-size: 17px; line-height: 27px; color: var(--text-muted); }
 .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
-.hero .chips { justify-content: center; margin-top: 28px; }
+.hero .buttons { margin-top: 32px; }
+/* The stack, quieter than the buttons: outlined, muted */
+.hero .chips { justify-content: center; gap: 8px; margin-top: 36px; }
+.hero .chip { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); color: var(--text-muted); }
 
 /* Chips */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -214,6 +238,7 @@ a.card:hover { background: #1c1c1c; }
 
 /* ≤ 900px */
 @media (max-width: 900px) {
+  .hero h1 { font-size: 46px; line-height: 50px; }
   .site-nav { flex-wrap: wrap; }
   .site-nav-left { flex-wrap: wrap; gap: 12px; width: 100%; }
   .nav-pills { width: calc(100% + var(--app-gutter) * 2); overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--app-gutter) * -1); padding: 0 var(--app-gutter); }
@@ -232,8 +257,11 @@ a.card:hover { background: #1c1c1c; }
 @media (max-width: 639px) {
   .pp-site { --app-gutter: 12px; }
   .app { padding-bottom: 48px; }
-  .hero { padding-top: 40px; }
-  .hero h1 { font-size: 30px; line-height: 36px; }
+  .hero { padding-top: 48px; }
+  .hero h1 { font-size: 34px; line-height: 40px; letter-spacing: -0.018em; }
+  .subtitle { margin-top: 16px; font-size: 16px; line-height: 25px; }
+  .hero .buttons { margin-top: 28px; }
+  .hero .chips { margin-top: 28px; }
   .section { margin-top: 56px; }
   .section-title { font-size: 23px; }
   .section-head { margin-bottom: 28px; }
@@ -304,7 +332,7 @@ a.card:hover { background: #1c1c1c; }
 @keyframes hero-pop { from { opacity: 0; transform: translateY(8px) scale(0.9); } }
 @media (prefers-reduced-motion: reduce) {
   .pp-site:has(.hero) .site-nav, .pp-site .hero-badge, .pp-site .hero-word, .pp-site .hero .metal-line,
-  .pp-site .hero .subtitle, .pp-site .hero .buttons, .pp-site .hero .chips .chip { animation: none; }
+  .pp-site .hero .subtitle, .pp-site .hero .buttons, .pp-site .hero .chips .chip, .hero::before, .hero::after { animation: none; }
 }
 
 /* Hero title: the second line carries the metal; MetalText sizes itself from the font */
@@ -328,6 +356,10 @@ a.card:hover { background: #1c1c1c; }
    so it neither snaps nor scrolls by hand */
 .pp-site .agent-build-stage.is-pinned .agent-build-rise { position: sticky; }
 .pp-site .agent-build-stage.is-pinned .ab-carousel { scroll-snap-type: none; overflow-x: hidden; }
+.pp-site .agent-build-stage.is-pinned .ab-slides { will-change: transform; }
+/* A story that starts (its slide has arrived) fades its board in, instead of cutting to it */
+/* backwards, not both: once done the fill lets go, so the end-of-loop fade-out (.is-clearing) still transitions */
+.pp-site .ab-slide.is-current .ab-layer { animation: ab-fade 450ms ease backwards; }
 .pp-site .ab-slides {
   display: flex; gap: 24px; width: max-content;
   padding-inline: calc((var(--vw, 100vw) - var(--w, min(1008px, 100vw - 2 * var(--app-gutter)))) / 2);
@@ -721,7 +753,7 @@ a.card:hover { background: #1c1c1c; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pp-site .ab-caret, .pp-site .ab-toast, .pp-site .ab-publish.is-brand::after, .pp-site .ab-dock .ab-chip,
-  .pp-site .ab-cards.is-in .ab-card, .pp-site .ab-hero-art { animation: none; }
+  .pp-site .ab-cards.is-in .ab-card, .pp-site .ab-hero-art, .pp-site .ab-slide.is-current .ab-layer { animation: none; }
 }
 
 /* Site nav: the page you're on */

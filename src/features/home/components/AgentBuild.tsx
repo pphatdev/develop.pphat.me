@@ -70,19 +70,25 @@ const PEEK = (vw: number) => Math.min(vw * 0.06, 120);
  * scale stays 1. `is-zoomed` (most of the way in) fades in the neighbours, once.
  *
  * Pin (with `scrub`): once fully zoomed the card sticks, and the page scrolls under it for
- * one stretch (`PIN_VH` of the window) per further story. The carousel follows the page
- * one to one (scrubbed, never animated by itself, so nothing holds the page or pulls it
- * anywhere): each stretch holds the story still at its ends and slides to the next one in
- * the middle. The slide nearest the centre is the one that plays (`onSlide`). After the last
- * story the page carries on. Returns `pinTo(i)`: scroll the page to story i's spot, for the
+ * one stretch (`PIN_VH` of the window) per further story. The page scroll sets a target
+ * position (each stretch holds the story still at its ends and slides to the next one in
+ * the middle) and the slides glide after it, eased frame by frame (`GLIDE_MS`), so wheel
+ * steps turn into one smooth motion. Only the slides move (a transform): the page is never
+ * held or pulled anywhere. A story starts playing once its slide has arrived, not halfway,
+ * so neither board swaps its frame mid-slide (`onSlide`). After the last story the page
+ * carries on. Returns `pinTo(i)`: scroll the page to story i's spot, for the
  * peeks.
  *
  * Without `scrub` (reduced motion) there is no pin: the carousel scrolls by itself (peeks,
  * swipe) and page scrolling only zooms.
  */
-const PIN_VH = 0.9;
+const PIN_VH = 1.1;
 /** Share of each stretch, at each end, where the story holds still. */
-const HOLD = 0.18;
+const HOLD = 0.2;
+/** How quickly the slides catch up with the scroll: the time constant of the easing. */
+const GLIDE_MS = 110;
+/** A slide counts as arrived (and its story starts) this close to its spot, in slides. */
+const ARRIVED = 0.03;
 
 function useZoom(ref: RefObject<HTMLElement | null>, scrub: boolean, onSlide: RefObject<(i: number) => void>) {
     const pinTo = useRef<(i: number) => void>(() => {});
@@ -91,9 +97,14 @@ function useZoom(ref: RefObject<HTMLElement | null>, scrub: boolean, onSlide: Re
         const zoom = el?.querySelector<HTMLElement>('.ab-zoom');
         const rise = el?.querySelector<HTMLElement>('.agent-build-rise');
         const track = el?.querySelector<HTMLElement>('.ab-carousel');
-        if (!el || !zoom || !rise || !track) return;
+        const slides = el?.querySelector<HTMLElement>('.ab-slides');
+        if (!el || !zoom || !rise || !track || !slides) return;
         const n = STORIES.length;
         let frame = 0;
+        let glide = 0;
+        let lastT = 0;
+        let target = 0;
+        let pos = 0;
         let s0 = 1;
         let top = 0;
         let h = 0;
@@ -101,7 +112,6 @@ function useZoom(ref: RefObject<HTMLElement | null>, scrub: boolean, onSlide: Re
         let step = 0;
         let pin = 0;
         let lastP = -1;
-        let lastPos = -1;
         let slide = -1;
         const gap = () => Math.max(24, (vh - h) / 2);
         const endY = () => Math.max(0, top - gap());
@@ -125,15 +135,29 @@ function useZoom(ref: RefObject<HTMLElement | null>, scrub: boolean, onSlide: Re
                 el.classList.toggle('is-zoomed', p > 0.6);
             }
             if (!pin) return;
-            const pos = posAt(y);
-            if (Math.abs(pos - lastPos) < 0.0005) return;
-            lastPos = pos;
-            track.scrollLeft = pos * step;
+            target = posAt(y);
+            if (!glide && Math.abs(target - pos) > 0.0005) {
+                lastT = performance.now();
+                glide = requestAnimationFrame(step1);
+            }
+        };
+        /** Write the slides' offset, and start a story once its slide has arrived. */
+        const place = () => {
+            slides.style.transform = `translate3d(${(-pos * step).toFixed(2)}px, 0, 0)`;
             const at = Math.round(pos);
-            if (at !== slide) {
+            if (at !== slide && Math.abs(pos - at) < ARRIVED) {
                 slide = at;
                 onSlide.current(at);
             }
+        };
+        /** One frame of the glide: close the gap to the target, frame-rate independent. */
+        const step1 = (t: number) => {
+            const dt = Math.min(64, t - lastT);
+            lastT = t;
+            pos += (target - pos) * (1 - Math.exp(-dt / GLIDE_MS));
+            if (Math.abs(target - pos) < 0.0005) pos = target;
+            place();
+            glide = pos === target ? 0 : requestAnimationFrame(step1);
         };
         const layout = () => {
             frame = 0;
@@ -165,13 +189,20 @@ function useZoom(ref: RefObject<HTMLElement | null>, scrub: boolean, onSlide: Re
                 pin = Math.round(vh * PIN_VH);
                 rise.style.top = `${gap()}px`;
                 el.style.height = `${h + (n - 1) * pin}px`;
+                track.scrollLeft = 0; // the slides move by transform while pinned
             } else {
                 track.scrollLeft = Number(track.dataset.index ?? 0) * step;
             }
             top = el.getBoundingClientRect().top + window.scrollY;
             lastP = -1;
-            lastPos = -1;
             update();
+            // A new layout jumps straight to the scroll's spot: no glide on load or resize.
+            if (pin) {
+                cancelAnimationFrame(glide);
+                glide = 0;
+                pos = target;
+                place();
+            }
         };
         pinTo.current = (i) => {
             if (!pin) return;
@@ -190,6 +221,8 @@ function useZoom(ref: RefObject<HTMLElement | null>, scrub: boolean, onSlide: Re
         window.addEventListener('resize', onResize);
         return () => {
             cancelAnimationFrame(frame);
+            cancelAnimationFrame(glide);
+            slides.style.transform = '';
             ro.disconnect();
             window.removeEventListener('scroll', onScroll);
             window.removeEventListener('resize', onResize);
