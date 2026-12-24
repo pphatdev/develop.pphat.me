@@ -10,43 +10,33 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as featuresHomeRouteRouteImport } from './features/home/route'
-import { Route as featuresDocsRouteRouteImport } from './features/docs/route'
 
 const featuresHomeRouteRoute = featuresHomeRouteRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const featuresDocsRouteRoute = featuresDocsRouteRouteImport.update({
-  id: '/docs',
-  path: '/docs',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof featuresHomeRouteRoute
-  '/docs': typeof featuresDocsRouteRoute
 }
 export interface FileRoutesByTo {
   '/': typeof featuresHomeRouteRoute
-  '/docs': typeof featuresDocsRouteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof featuresHomeRouteRoute
-  '/docs': typeof featuresDocsRouteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/docs'
+  fullPaths: '/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/docs'
-  id: '__root__' | '/' | '/docs'
+  to: '/'
+  id: '__root__' | '/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   featuresHomeRouteRoute: typeof featuresHomeRouteRoute
-  featuresDocsRouteRoute: typeof featuresDocsRouteRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,19 +48,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof featuresHomeRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/docs': {
-      id: '/docs'
-      path: '/docs'
-      fullPath: '/docs'
-      preLoaderRoute: typeof featuresDocsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   featuresHomeRouteRoute: featuresHomeRouteRoute,
-  featuresDocsRouteRoute: featuresDocsRouteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

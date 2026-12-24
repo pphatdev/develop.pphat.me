@@ -1,8 +1,7 @@
 /*
- * Shared styles for every page (Home and Docs), in the libraries-dev-style tokens (dark only).
+ * Shared styles for the site (the Home page), in the libraries-dev-style tokens (dark only).
  * Scoped to .pp-site so the starter styles in src/styles.css and these rules don't meet;
- * body:has(.pp-site) swaps the page background. Docs-only parts live in
- * src/features/docs/docs.css. Planned in .agent/skills/develop-pphat-me-design.
+ * body:has(.pp-site) swaps the page background. Planned in .agent/skills/develop-pphat-me-design.
  */
 .pp-site {
   color-scheme: dark;
@@ -68,14 +67,34 @@ body:has(.pp-site)::before, body:has(.pp-site)::after { display: none; }
 }
 .btn--primary { background: #ffffff; color: #0d0d0d; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2); }
 .btn--secondary { background: rgba(255, 255, 255, 0.08); color: #ededed; }
-.btn--tint { height: 36px; border-radius: 50px; background: var(--tint-bg); color: var(--tint-ink); }
+/* Nav CTA: a dark pill with a thin brand-gradient ring (blue → violet, as the story's brand colour),
+   white text and an arrow chip that nudges and fills with the gradient on hover */
+.btn--nav-cta {
+  height: 36px; padding: 0 5px 0 15px; gap: 10px; border: 1px solid transparent; border-radius: 50px; color: var(--text);
+  background:
+    linear-gradient(#171717, #171717) padding-box,
+    linear-gradient(110deg, rgba(85, 207, 255, 0.85), rgba(125, 155, 255, 0.7) 50%, rgba(183, 156, 255, 0.85)) border-box;
+  box-shadow: 0 0 0 0 rgba(125, 155, 255, 0);
+  transition: box-shadow 220ms ease, background-color 220ms ease;
+}
+.btn-nav-arrow {
+  width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.08); color: var(--text);
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2), background 220ms ease, color 220ms ease;
+}
+.btn-nav-arrow svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Beats the starter's a:hover colour (src/styles.css), as .btn--cta does */
+.pp-site .btn--nav-cta, .pp-site .btn--nav-cta:hover { color: var(--text); }
+.btn--nav-cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.btn--nav-cta:active .btn-nav-arrow { transform: translateX(2px) scale(0.92); }
 .btn--primary:active { background: #d8d8d8; }
 .btn--secondary:active { background: rgba(255, 255, 255, 0.14); }
 @media (hover: hover) {
   .nav-pill:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
   .btn--primary:hover { background: #e8e8e8; }
   .btn--secondary:hover { background: rgba(255, 255, 255, 0.12); }
-  .btn--tint:hover { background: var(--tint-bg-hover); }
+  .btn--nav-cta:hover { box-shadow: 0 0 18px -2px rgba(125, 155, 255, 0.45); }
+  .btn--nav-cta:hover .btn-nav-arrow { transform: translateX(2px); background: linear-gradient(110deg, #55cfff, #b79cff); color: #0d1020; }
 }
 
 /* Hero */
@@ -132,7 +151,7 @@ body:has(.pp-site)::before, body:has(.pp-site)::after { display: none; }
 .link { color: var(--text); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); transition: text-decoration-color 180ms ease; }
 .link:hover { text-decoration-color: currentColor; }
 
-/* Card grid + Docs card */
+/* Card grid + card */
 .grid { display: grid; gap: 24px; }
 .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -244,7 +263,7 @@ a.card:hover { background: #1c1c1c; }
   .nav-pills { width: calc(100% + var(--app-gutter) * 2); overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--app-gutter) * -1); padding: 0 var(--app-gutter); }
   .nav-pills::-webkit-scrollbar { display: none; }
   .nav-pill { background: var(--chip-bg); color: var(--text-body); height: 32px; }
-  .site-nav > .btn--tint { display: none; }
+  .site-nav > .btn--nav-cta { display: none; }
   .grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* ≤ 740px */
