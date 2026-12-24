@@ -222,6 +222,14 @@ export default function HomePage({ github }: { github?: GitHubActivityData | nul
 
                     <StackSection />
 
+                    <section className="section" id="workflow" data-scroll="curve" aria-labelledby="workflow-title">
+                        <SectionHead id="workflow" title="Agents flow" sub="Agents read from the tools your team already uses, think it through with Claude, Gemini, GPT or another model, and sync the result into your app." />
+                        <figure className="workflow-frame">
+                            <AnimatedBeamFanIn />
+                            <figcaption className="sr-only">GitHub, Gmail, GitLab, WordPress and EmDash feed an AI model such as Claude, Gemini or GPT, which syncs the result into your app.</figcaption>
+                        </figure>
+                    </section>
+
                     <section className="section" id="work" data-scroll="diagonal" aria-labelledby="work-title">
                         <SectionHead id="work" title="Recent work" sub="Client sites and the products I run myself." />
                         <div className="grid grid--3">
@@ -251,14 +259,6 @@ export default function HomePage({ github }: { github?: GitHubActivityData | nul
                                 </li>
                             ))}
                         </ol>
-                    </section>
-
-                    <section className="section" id="workflow" data-scroll="curve" aria-labelledby="workflow-title">
-                        <SectionHead id="workflow" title="Agents flow" sub="Agents read from the tools your team already uses, think it through with Claude, Gemini, GPT or another model, and sync the result into your app." />
-                        <figure className="workflow-frame">
-                            <AnimatedBeamFanIn />
-                            <figcaption className="sr-only">GitHub, Gmail, GitLab, WordPress and EmDash feed an AI model such as Claude, Gemini or GPT, which syncs the result into your app.</figcaption>
-                        </figure>
                     </section>
 
                     <TeamSection />
