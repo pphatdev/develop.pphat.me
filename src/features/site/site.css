@@ -780,8 +780,8 @@ a.team-join:focus-visible { outline: 2px solid var(--icon-color); outline-offset
 .stack-sub { max-width: 430px; margin-top: 12px; font-size: 16px; line-height: 24px; color: var(--text-muted); text-wrap: pretty; }
 .stack-cta { margin-top: 24px; }
 .stack-wall {
-  --tile: 88px; --tile-gap: 28px;
-  position: relative; display: flex; flex-direction: column; gap: 28px; padding: 12px 0; overflow: hidden;
+  --tile: 68px; --tile-gap: 20px;
+  position: relative; display: flex; flex-direction: column; gap: 20px; padding: 12px 0; overflow: hidden;
   mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 14%, #000 86%, transparent);
   mask-composite: intersect;
 }
@@ -793,27 +793,27 @@ a.team-join:focus-visible { outline: 2px solid var(--icon-color); outline-offset
 .stack-track--reverse { animation-direction: reverse; }
 @keyframes stack-slide { to { transform: translateX(calc(var(--tiles) * (var(--tile) + var(--tile-gap)) * -1)); } }
 .stack-tile {
-  display: grid; flex: none; place-items: center; width: var(--tile); height: var(--tile); border-radius: 20px;
+  display: grid; flex: none; place-items: center; width: var(--tile); height: var(--tile); border-radius: 16px;
   background: var(--card-bg); box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), var(--card-ring); color: var(--icon-color);
 }
-.stack-tile-initial { font-size: 24px; font-weight: 500; }
+.stack-tile-initial { font-size: 18px; font-weight: 500; }
 .stack-hub {
-  position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 124px; height: 124px; border-radius: 28px;
+  position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 22px;
   translate: -50% -50%; background: var(--card-bg); color: var(--text);
   box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px rgba(255, 255, 255, 0.14), 0 12px 40px rgba(0, 0, 0, 0.5), var(--card-ring);
 }
-.stack-hub .brand-mark { width: 52px; height: 38px; }
+.stack-hub .brand-mark { width: 38px; height: 28px; }
 @media (prefers-reduced-motion: reduce) { .stack-track { animation: none; } }
 @media (max-width: 900px) {
   .stack-layout { grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 0; }
 }
 @media (max-width: 639px) {
   .stack-title { font-size: 23px; line-height: 30px; }
-  .stack-wall { --tile: 64px; --tile-gap: 18px; gap: 18px; }
-  .stack-tile { border-radius: 16px; }
-  .stack-tile svg { width: 26px; height: 26px; }
-  .stack-hub { width: 92px; height: 92px; border-radius: 22px; }
-  .stack-hub .brand-mark { width: 36px; height: 26px; }
+  .stack-wall { --tile: 54px; --tile-gap: 14px; gap: 14px; }
+  .stack-tile { border-radius: 14px; }
+  .stack-tile svg { width: 20px; height: 20px; }
+  .stack-hub { width: 76px; height: 76px; border-radius: 18px; }
+  .stack-hub .brand-mark { width: 28px; height: 20px; }
 }
 
 /* Footer */

@@ -18,7 +18,7 @@ const ROWS = ROW_AREAS.map((areas, i) => {
 });
 
 /** At least this many tiles in one copy of a row, so a copy is wider than the wall. */
-const MIN_TILES = 8;
+const MIN_TILES = 11;
 
 /** A tool's logo from STACK_ICONS, or null when there is none. Decorative: the name is nearby. */
 export function ToolLogo({ tool, size }: { tool: string; size: number }) {
@@ -30,7 +30,7 @@ export function ToolLogo({ tool, size }: { tool: string; size: number }) {
 function Tile({ tool }: { tool: string }) {
     return (
         <li className="stack-tile" title={tool}>
-            {STACK_ICONS[tool] ? <ToolLogo tool={tool} size={32} /> : <span className="stack-tile-initial">{tool.charAt(0)}</span>}
+            {STACK_ICONS[tool] ? <ToolLogo tool={tool} size={24} /> : <span className="stack-tile-initial">{tool.charAt(0)}</span>}
         </li>
     );
 }
