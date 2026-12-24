@@ -86,13 +86,25 @@ function SectionHead({ id, title, sub }: { id: string; title: string; sub?: stri
     );
 }
 
+/** A URL as people read it: "pphat.me", "github.com/socheasoun". */
+const shortUrl = (url: string) => {
+    const u = new URL(url);
+    return (u.host.replace(/^www\./, '') + u.pathname).replace(/\/$/, '');
+};
+
 function TeamCard({ m }: { m: TeamMember }) {
     const body = <>
         {m.photo
             ? <img className="team-photo" src={m.photo} alt="" width={64} height={64} loading="lazy" decoding="async" />
             : <span className="team-photo team-photo--initial" aria-hidden="true">{m.name.charAt(0).toUpperCase()}</span>}
-        <h3>{m.name}{m.url && ' ↗'}</h3>
-        <p>{m.role}</p>
+        <div className="team-text">
+            <h3>{m.name}</h3>
+            <p>{m.role}</p>
+        </div>
+        {m.url && <>
+            <span className="team-url">{shortUrl(m.url)}</span>
+            <svg className="team-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
+        </>}
     </>;
     return (
         <li className="team-item">
@@ -221,7 +233,7 @@ export default function HomePage() {
 
                     <section className="section" id="team" data-scroll="hook" aria-labelledby="team-title">
                         <SectionHead id="team" title="Meet my team" />
-                        <ul className="grid grid--3">
+                        <ul className="grid team-grid">
                             {TEAM.map((m) => <TeamCard key={m.name} m={m} />)}
                         </ul>
                     </section>
