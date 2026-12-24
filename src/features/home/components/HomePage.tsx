@@ -88,7 +88,7 @@ const StackMarquee = () => (
 const AGENT_BOTS = ['clover', 'flower', 'mech'] as const;
 
 const Chips = ({ items }: { items: string[] }) => (
-    <ul className="chips">{items.map((t) => <li key={t} className="chip">{t}</li>)}</ul>
+    <ul className="chips">{items.map((t) => <li key={t} className="chip"><ToolLogo tool={t} size={13} />{t}</li>)}</ul>
 );
 
 const Checks = ({ items }: { items: string[] }) => (
