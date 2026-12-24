@@ -6,6 +6,22 @@
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* shadcn/ui colour tokens, used by components in src/components. Set to the services page's
+   dark palette (site.css: --bg, --text, --text-muted). */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-muted-foreground: var(--muted-foreground);
+}
+
+:root {
+  --background: #121212;
+  --foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.1);
+  --muted-foreground: rgba(202, 202, 202, 0.7);
+}
+
 :root {
   --sea-ink: #173a40;
   --sea-ink-soft: #416166;
