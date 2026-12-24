@@ -1,11 +1,12 @@
 /**
- * The contact section: a banner with the heading, then two cards that overlap its foot.
+ * The contact section: a banner (heading, a readout with Phnom Penh's live time, and a glowing
+ * horizon), then two cards that overlap its foot.
  * The left card has a tab per service (its blurb, then how to reach me); the right card is
  * a message form. There is no backend, so sending opens the visitor's email app with the
  * message written out, addressed to EMAIL and tagged with the chosen service.
  */
 
-import { useId, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useId, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react';
 import { Clock, Mail, MapPin, Send } from 'lucide-react';
 import { EMAIL, SERVICES, TELEGRAM_URL } from '../content';
 
@@ -16,12 +17,26 @@ const TAB_LABELS: Record<string, string> = { frontend: 'Front-end', fullstack: '
 
 const telegramHandle = '@' + new URL(TELEGRAM_URL).pathname.replace(/^\//, '');
 
+/** Phnom Penh's time now, as "14:05"; "--:--" on the server and before hydration. */
+function usePhnomPenhTime() {
+    const [time, setTime] = useState('--:--');
+    useEffect(() => {
+        const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Phnom_Penh' });
+        const tick = () => setTime(fmt.format(new Date()));
+        tick();
+        const id = window.setInterval(tick, 15_000);
+        return () => window.clearInterval(id);
+    }, []);
+    return time;
+}
+
 export default function ContactSection() {
     const uid = useId();
     const [active, setActive] = useState(0);
     const [message, setMessage] = useState('');
     const [sent, setSent] = useState(false);
     const service = SERVICES[active];
+    const time = usePhnomPenhTime();
     const label = (i: number) => TAB_LABELS[SERVICES[i].id] ?? SERVICES[i].title;
 
     // Arrow keys, Home and End move between tabs, as the ARIA tabs pattern asks
@@ -53,6 +68,12 @@ export default function ContactSection() {
                 <span className="section-badge">Contact</span>
                 <h2 className="contact-title" id="contact-title">Have a project in mind?</h2>
                 <p className="contact-sub">Pick what you need and write a few lines about it. I reply to every message.</p>
+                <ul className="contact-readout">
+                    <li><span className="contact-readout-dot" aria-hidden="true" />Phnom Penh, UTC+7</li>
+                    <li>Local time <b><time>{time}</time></b></li>
+                    <li>Replies by email or Telegram</li>
+                </ul>
+                <span className="contact-horizon" aria-hidden="true" />
             </div>
 
             <div className="contact-cards">
