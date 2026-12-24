@@ -20,7 +20,11 @@
   --card-ring: inset 0 0 0 1px var(--pg-rule), inset 0 -1px 0 0 var(--pg-rule), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
 }
 
-.pp-site, :where(.pp-site) *, :where(.pp-site) *::before, :where(.pp-site) *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* In the base layer, like Tailwind's own reset, so Tailwind utilities on shadcn components
+   (src/components) still win; every unlayered rule below wins as before. */
+@layer base {
+  .pp-site, :where(.pp-site) *, :where(.pp-site) *::before, :where(.pp-site) *::after { box-sizing: border-box; margin: 0; padding: 0; }
+}
 html:has(.pp-site) {
   scroll-behavior: smooth; scroll-padding-top: 24px;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
@@ -265,6 +269,12 @@ a.card:hover { background: #1c1c1c; }
 .card .chips { margin-top: auto; padding-top: 14px; }
 .card-label { font-size: 11px; line-height: 14px; color: var(--text-faint); }
 .card-label--client { color: var(--accent); }
+
+/* Workflow: the animated beam (src/components/shadcn-space) in a card-coloured frame */
+.workflow-frame {
+  margin: 0; padding: 32px 24px; border-radius: 24px;
+  background: var(--card-bg); box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), var(--card-ring);
+}
 
 /* Team: one row of four on desktop, two by two on tablets, a compact list on phones. Each
    card: photo (or the name's initial), name and role, then the link's address at the foot
@@ -888,7 +898,7 @@ a.team-card:focus-visible { outline: 2px solid var(--text); outline-offset: 2px;
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     /* :where() keeps this at the specificity of `.pp-site [data-scroll]`, so the rules below win. */
-    .pp-site [data-scroll] :where(.section-head, .grid > *, .table-wrap, .quote-card, .faq > details, .section-more),
+    .pp-site [data-scroll] :where(.section-head, .grid > *, .table-wrap, .quote-card, .workflow-frame, .faq > details, .section-more),
     .pp-site [data-scroll] > :where(.buttons) {
       --n: 0;
       animation: scroll-down linear both;
@@ -901,7 +911,7 @@ a.team-card:focus-visible { outline: 2px solid var(--text); outline-offset: 2px;
     .pp-site :is(#faq, #contact) :is(.section-head, .faq > details, .buttons) { animation-range: entry 0% entry 100%; }
 
     .pp-site [data-scroll="diagonal"] :is(.section-head, .grid > *, .section-more) { animation-name: scroll-diagonal; }
-    .pp-site [data-scroll="curve"] :is(.section-head, .grid > *, .table-wrap, .quote-card) { animation-name: scroll-curve; }
+    .pp-site [data-scroll="curve"] :is(.section-head, .grid > *, .table-wrap, .quote-card, .workflow-frame) { animation-name: scroll-curve; }
     .pp-site [data-scroll="left"] :is(.section-head, .grid > *) { animation-name: scroll-left; }
     .pp-site [data-scroll="hook"] :is(.section-head, .grid > *) { animation-name: scroll-hook; }
   }

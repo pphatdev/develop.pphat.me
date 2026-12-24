@@ -12,6 +12,7 @@ import {
     PROJECT_COUNT, SERVICES, STACK, TEAM, TELEGRAM_URL, X_URL, type Package, type TeamMember,
 } from '../content';
 import type { CSSProperties } from 'react';
+import AnimatedBeamFanIn from '@/components/shadcn-space/animated-beam/animated-beam-04';
 import { BackToTop, SiteFooter, SiteNav, SkipLink } from '@/features/site/components/SiteChrome';
 import AgentBuild from './AgentBuild';
 import { AgentAvatar, BeamCta, MetalBadgeLabel, MetalHeadline } from './effects';
@@ -229,6 +230,14 @@ export default function HomePage() {
                                 </li>
                             ))}
                         </ol>
+                    </section>
+
+                    <section className="section" id="workflow" data-scroll="curve" aria-labelledby="workflow-title">
+                        <SectionHead id="workflow" title="Agents flow" sub="Agents read from the tools your team already uses, think it through with Claude, Gemini, GPT or another model, and sync the result into your app." />
+                        <figure className="workflow-frame">
+                            <AnimatedBeamFanIn />
+                            <figcaption className="sr-only">GitHub, Gmail, GitLab and WordPress feed an AI model such as Claude, Gemini or GPT, which syncs the result into your app.</figcaption>
+                        </figure>
                     </section>
 
                     <section className="section" id="team" data-scroll="hook" aria-labelledby="team-title">
