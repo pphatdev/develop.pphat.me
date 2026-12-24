@@ -85,16 +85,20 @@ export function AgentAvatar({ type, working }: { type: BotType; working: boolean
 export function MetalHeadline({ children }: { children: string }) {
     const mounted = useMounted();
     const reduced = usePrefersReducedMotion();
-    const [small, setSmall] = useState(false);
+    // The canvas draws from a font string, so it follows the title's size at each breakpoint
+    // (site.css: .hero h1). It must stay in step with those sizes.
+    const [size, setSize] = useState<'phone' | 'tablet' | 'desktop'>('desktop');
     useEffect(() => {
-        const mq = window.matchMedia('(max-width: 639px)');
-        setSmall(mq.matches);
-        const on = (e: MediaQueryListEvent) => setSmall(e.matches);
-        mq.addEventListener('change', on);
-        return () => mq.removeEventListener('change', on);
+        const phone = window.matchMedia('(max-width: 639px)');
+        const tablet = window.matchMedia('(max-width: 900px)');
+        const read = () => setSize(phone.matches ? 'phone' : tablet.matches ? 'tablet' : 'desktop');
+        read();
+        phone.addEventListener('change', read);
+        tablet.addEventListener('change', read);
+        return () => { phone.removeEventListener('change', read); tablet.removeEventListener('change', read); };
     }, []);
     if (!mounted || reduced || !isMetalFxSupported()) return <span className="metal-line">{children}</span>;
-    const font = small ? '500 30px/36px Inter, sans-serif' : '500 42px/45px Inter, sans-serif';
+    const font = { phone: '500 34px/40px Inter, sans-serif', tablet: '500 46px/50px Inter, sans-serif', desktop: '500 56px/60px Inter, sans-serif' }[size];
     return <span className="metal-line"><MetalText key={font} font={font} color="#ffffff" theme="dark" strength={0.9}>{children}</MetalText></span>;
 }
 
