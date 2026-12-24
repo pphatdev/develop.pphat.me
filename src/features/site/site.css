@@ -523,39 +523,12 @@ a.card:hover { background: #1c1c1c; }
 }
 .pp-site .agent-build-brief span { flex: none; font-family: var(--font-mono); font-size: clamp(11px, 0.9cqw, 12px); color: var(--text-faint); }
 
-/* The plan: a bar per task in its agent's colour, filled when done, sweeping while current */
-.pp-site .ab-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; padding: 0 6px; list-style: none; }
-.pp-site .ab-steps li { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.pp-site .ab-steps li::before {
-  content: ""; height: 3px; border-radius: 3px;
-  background: linear-gradient(var(--agent), var(--agent)) 0 0 / 0% 100% no-repeat, rgba(255, 255, 255, 0.08);
-  transition: background-size 500ms cubic-bezier(0.3, 0.7, 0.3, 1);
-}
-.pp-site .ab-steps li.is-done::before { background-size: 100% 100%, auto; }
-.pp-site .ab-steps li.is-now::before {
-  background-size: 60% 100%, auto; box-shadow: 0 0 10px color-mix(in srgb, var(--agent) 45%, transparent);
-  animation: ab-step-now 1.4s ease-in-out infinite alternate;
-}
-.pp-site .ab-step-text {
-  display: flex; flex-direction: column; gap: 2px; overflow: hidden;
-  font-size: clamp(11px, 0.95cqw, 13px); line-height: 1.35; color: var(--text-faint); white-space: nowrap;
-  transition: color 300ms ease;
-}
-.pp-site .ab-step-text, .pp-site .ab-step-text b { text-overflow: ellipsis; overflow: hidden; }
-.pp-site .ab-step-text b { font-size: clamp(10px, 0.8cqw, 11px); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in srgb, var(--agent) 55%, #555); transition: color 300ms ease; }
-.pp-site .ab-steps li.is-done .ab-step-text { color: var(--text-muted); }
-.pp-site .ab-steps li.is-now .ab-step-text { color: var(--text); }
-.pp-site .ab-steps li:is(.is-done, .is-now) .ab-step-text b { color: var(--agent); }
-@keyframes ab-step-now { from { background-size: 25% 100%, auto; } to { background-size: 85% 100%, auto; } }
 @media (max-width: 639px) {
-  .pp-site .ab-steps { gap: 4px; padding: 0; }
-  .pp-site .ab-step-text { display: none; }
   /* One line: the story's name says what it is, so the "Example build" label goes */
   .pp-site .agent-build-head { gap: 10px; padding: 0 2px; }
   .pp-site .agent-build-head .card-label { display: none; }
 }
 .pp-site .agent-build-head > * { white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .pp-site .ab-steps li.is-now::before { animation: none; } }
 
 /* The story's name beside "Example build" */
 .pp-site .ab-story {
