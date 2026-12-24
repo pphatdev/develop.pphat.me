@@ -312,6 +312,8 @@ a.card:hover { background: #1c1c1c; }
 .pp-site .btn--cta, .pp-site .btn--cta:hover { color: #0d0d0d; }
 .pp-site .btn-cta-arrow svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pp-site .contact .buttons .btn--secondary { height: 48px; padding: 0 22px; font-size: 15px; }
+.pp-site .btn--email { gap: 10px; }
+.pp-site .btn--email svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; opacity: 0.8; }
 @media (hover: hover) {
   .pp-site .btn--cta:hover .btn-cta-arrow { transform: translateX(3px); background: #1f6fff; }
 }

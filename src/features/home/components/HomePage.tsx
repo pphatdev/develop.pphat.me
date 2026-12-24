@@ -8,7 +8,7 @@
  */
 
 import {
-    AGENTS, CONTACT_URL, FAQS, GITHUB_URL, LINKEDIN_URL, PACKAGES, PROJECTS, PROJECTS_URL,
+    AGENTS, CONTACT_URL, EMAIL, FAQS, GITHUB_URL, LINKEDIN_URL, PACKAGES, PROJECTS, PROJECTS_URL,
     PROJECT_COUNT, SERVICES, STACK, TEAM, X_URL, type Package, type TeamMember,
 } from '../content';
 import type { CSSProperties } from 'react';
@@ -200,10 +200,13 @@ export default function HomePage({ version, colo }: HomePageProps) {
                     </section>
 
                     <section className="section contact" id="contact" data-scroll="down" aria-labelledby="contact-title">
-                        <SectionHead id="contact" title="Have a project in mind?" sub="Send a short message about what you need. I reply to every one." />
+                        <SectionHead id="contact" title="Have a project in mind?" sub="Send a short message or an email about what you need. I reply to every one." />
                         <div className="buttons">
                             <BeamCta href={CONTACT_URL}>Start a project</BeamCta>
-                            <a className="btn btn--secondary" href={LINKEDIN_URL}>Message on LinkedIn ↗</a>
+                            <a className="btn btn--secondary btn--email" href={`mailto:${EMAIL}`}>
+                                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 4h11v8h-11zM2.5 4.5 8 9l5.5-4.5" /></svg>
+                                {EMAIL}
+                            </a>
                         </div>
                     </section>
                 </main>
