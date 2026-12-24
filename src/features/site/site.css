@@ -198,10 +198,16 @@ body:has(.pp-site)::before, body:has(.pp-site)::after { display: none; }
 .hero-avatars { display: flex; }
 .hero-avatars img {
   width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--card-bg);
-  box-shadow: 0 0 0 2px var(--bg); transition: margin 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 0 0 2px var(--bg);
 }
-.hero-avatars img + img { margin-left: -10px; }
-@media (hover: hover) { .hero-proof:hover .hero-avatars img + img { margin-left: -2px; } }
+.hero-avatars > * { display: block; border-radius: 50%; transition: margin 300ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 200ms ease; }
+.hero-avatars > * + * { margin-left: -10px; }
+.hero-avatars a:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--text); outline-offset: 2px; }
+@media (hover: hover) {
+  .hero-proof:hover .hero-avatars > * + * { margin-left: -2px; }
+  .hero-avatars a:hover { position: relative; z-index: 1; transform: translateY(-2px); }
+}
+.hero-proof-text:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .hero-proof-text { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 18px; color: var(--text-muted); }
 .hero-proof-text b { font-size: 14px; font-weight: 500; color: var(--text); }
 /* Stack marquee: a label between two fading rules, then the tools scrolling left, faded at
@@ -260,17 +266,36 @@ a.card:hover { background: #1c1c1c; }
 .card-label { font-size: 11px; line-height: 14px; color: var(--text-faint); }
 .card-label--client { color: var(--accent); }
 
-/* Team card: photo (or the name's initial) above the name and role */
+/* Team: one row of four on desktop, two by two on tablets, a compact list on phones. Each
+   card: photo (or the name's initial), name and role, then the link's address at the foot
+   and an arrow in the corner that lifts on hover */
+.team-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .team-item { display: flex; }
-.team-card { flex: 1; }
+.team-card { position: relative; flex: 1; gap: 0; }
 .team-photo {
-  width: 64px; height: 64px; margin-bottom: 10px; border-radius: 50%; object-fit: cover;
-  background: var(--chip-bg); box-shadow: var(--card-ring);
+  width: 64px; height: 64px; margin-bottom: 20px; border-radius: 50%; object-fit: cover;
+  background: var(--chip-bg); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .team-photo--initial {
   display: grid; place-items: center; font-size: 24px; font-weight: 600; color: var(--accent);
   background: var(--accent-soft);
 }
+.team-text { display: flex; flex-direction: column; gap: 4px; }
+.team-card p { font-size: 13px; line-height: 20px; text-wrap: pretty; }
+.team-url {
+  margin-top: auto; padding-top: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 12px; line-height: 16px; color: var(--text-faint); transition: color var(--duration-quick) ease;
+}
+.team-arrow {
+  position: absolute; top: 24px; right: 24px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; color: var(--text-faint);
+  transition: color var(--duration-quick) ease, transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+a.team-card:hover .team-photo { transform: scale(1.05); }
+a.team-card:hover .team-url, a.team-card:hover .team-arrow { color: var(--text); }
+a.team-card:hover .team-arrow { transform: translate(2px, -2px); }
+a.team-card:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
 /* Check list */
 .checks { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
@@ -357,11 +382,16 @@ a.card:hover { background: #1c1c1c; }
   .nav-pills::-webkit-scrollbar { display: none; }
   .nav-pill { background: var(--chip-bg); color: var(--text-body); height: 32px; }
   .site-nav > .btn--nav-cta { display: none; }
-  .grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid--3, .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* ≤ 740px */
 @media (max-width: 740px) {
-  .grid--2, .grid--3 { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .grid--2, .grid--3, .team-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .team-grid { gap: 12px; }
+  .team-card { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 16px 48px 16px 16px; border-radius: 20px; }
+  .team-card .team-photo { width: 48px; height: 48px; margin: 0; grid-row: span 2; }
+  .team-card .team-url { grid-column: 2; margin: 0; padding-top: 4px; }
+  .team-arrow { top: 50%; right: 18px; margin-top: -8px; }
   .footer-cols { gap: 40px; flex-wrap: wrap; row-gap: 32px; }
   .table th { width: 110px; }
 }

@@ -34,17 +34,22 @@ const SlideCta = ({ href, children }: { href: string; children: string }) => (
     </a>
 );
 
-/** The team's faces beside the CTA, linking to the Team section. */
+/** The team's faces beside the CTA: each face links to that person's site, the text to the Team section. */
 const TeamProof = () => (
-    <a className="hero-proof" href="#team">
-        <span className="hero-avatars" aria-hidden="true">
-            {TEAM.filter((m) => m.photo).map((m) => <img key={m.name} src={m.photo} alt="" width={40} height={40} decoding="async" />)}
+    <div className="hero-proof">
+        <span className="hero-avatars">
+            {TEAM.filter((m) => m.photo).map((m) => {
+                const img = <img src={m.photo} alt={m.url ? '' : m.name} width={40} height={40} decoding="async" />;
+                return m.url
+                    ? <a key={m.name} href={m.url} aria-label={m.name} title={m.name}>{img}</a>
+                    : <span key={m.name} title={m.name}>{img}</span>;
+            })}
         </span>
-        <span className="hero-proof-text">
+        <a className="hero-proof-text" href="#team">
             <b>A team of {TEAM.length}</b>
             <span>{PROJECT_COUNT} projects shipped</span>
-        </span>
-    </a>
+        </a>
+    </div>
 );
 
 /** The stack, scrolling under the hero: two copies of the list, the second only for the loop. */
@@ -81,13 +86,25 @@ function SectionHead({ id, title, sub }: { id: string; title: string; sub?: stri
     );
 }
 
+/** A URL as people read it: "pphat.me", "github.com/socheasoun". */
+const shortUrl = (url: string) => {
+    const u = new URL(url);
+    return (u.host.replace(/^www\./, '') + u.pathname).replace(/\/$/, '');
+};
+
 function TeamCard({ m }: { m: TeamMember }) {
     const body = <>
         {m.photo
             ? <img className="team-photo" src={m.photo} alt="" width={64} height={64} loading="lazy" decoding="async" />
             : <span className="team-photo team-photo--initial" aria-hidden="true">{m.name.charAt(0).toUpperCase()}</span>}
-        <h3>{m.name}{m.url && ' ↗'}</h3>
-        <p>{m.role}</p>
+        <div className="team-text">
+            <h3>{m.name}</h3>
+            <p>{m.role}</p>
+        </div>
+        {m.url && <>
+            <span className="team-url">{shortUrl(m.url)}</span>
+            <svg className="team-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
+        </>}
     </>;
     return (
         <li className="team-item">
@@ -216,7 +233,7 @@ export default function HomePage() {
 
                     <section className="section" id="team" data-scroll="hook" aria-labelledby="team-title">
                         <SectionHead id="team" title="Meet my team" />
-                        <ul className="grid grid--3">
+                        <ul className="grid team-grid">
                             {TEAM.map((m) => <TeamCard key={m.name} m={m} />)}
                         </ul>
                     </section>
