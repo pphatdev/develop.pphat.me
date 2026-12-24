@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import HomePage from '@/features/home/components/HomePage'
+import { getGitHubActivity } from '@/features/home/github'
 import { homeHead } from '@/features/home/seo'
 import siteCss from '@/features/site/site.css?url'
 
@@ -10,9 +11,11 @@ import siteCss from '@/features/site/site.css?url'
  */
 export const Route = createFileRoute('/')({
   head: () => homeHead(siteCss),
+  loader: () => getGitHubActivity(),
   component: Home,
 })
 
 function Home() {
-  return <HomePage />
+  const github = Route.useLoaderData()
+  return <HomePage github={github} />
 }

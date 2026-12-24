@@ -16,10 +16,12 @@ import AnimatedBeamFanIn from '@/components/shadcn-space/animated-beam/animated-
 import { BackToTop, SiteFooter, SiteNav, SkipLink } from '@/features/site/components/SiteChrome';
 import AgentBuild from './AgentBuild';
 import ContactSection, { CONTACT_SERVICE_EVENT } from './ContactSection';
+import GitHubSection from './GitHubSection';
 import StackSection, { ToolLogo } from './StackSection';
 import TeamSection from './TeamSection';
 import { AgentAvatar, BeamCard, MetalBadgeLabel, MetalHeadline } from './effects';
 import FluidCursor from './FluidCursor';
+import type { GitHubActivityData } from '../github';
 
 /** The hero title's first line, one entry per word for its entrance. */
 const HERO_WORDS = ['Web', 'apps,', 'APIs', 'and', 'AI', 'agents,'];
@@ -32,6 +34,7 @@ const NAV_ITEMS = [
     { label: 'Services', href: '#services' },
     { label: 'Stack', href: '#stack' },
     { label: 'Work', href: '#work' },
+    { label: 'GitHub', href: '#github' },
     { label: 'Agents', href: '#agents' },
     { label: 'Team', href: '#team' },
     { label: 'Pricing', href: '#pricing' },
@@ -174,7 +177,7 @@ function Pricing() {
     );
 }
 
-export default function HomePage() {
+export default function HomePage({ github }: { github?: GitHubActivityData | null } = {}) {
 
     return (
         <div className="pp-site">
@@ -234,6 +237,8 @@ export default function HomePage() {
                         <p className="section-more"><a className="link" href={PROJECTS_URL}>See all {PROJECT_COUNT} projects ↗</a></p>
                     </section>
 
+                    <GitHubSection initialData={github} />
+
                     <section className="section" id="agents" data-scroll="left" aria-labelledby="agents-title">
                         <SectionHead id="agents" title="Agents, built and used" sub="I build agents for clients, publish the skills I use, and work with them every day." />
                         <ol className="grid grid--3">
@@ -276,7 +281,7 @@ export default function HomePage() {
                     tagline="Web apps, APIs and AI agents, from Phnom Penh."
                     columns={[
                         { title: 'Services', links: SERVICES.map((sv) => ({ label: sv.title, href: '#services' })) },
-                        { title: 'Explore', links: [{ label: 'Work', href: '#work' }, { label: 'Tech stack', href: '#stack' }, { label: 'Agents', href: '#agents' }, { label: 'Team', href: '#team' }, { label: 'Pricing', href: '#pricing' }] },
+                        { title: 'Explore', links: [{ label: 'Work', href: '#work' }, { label: 'GitHub', href: '#github' }, { label: 'Tech stack', href: '#stack' }, { label: 'Agents', href: '#agents' }, { label: 'Team', href: '#team' }, { label: 'Pricing', href: '#pricing' }] },
                         { title: 'Elsewhere', links: [{ label: 'pphat.me ↗', href: 'https://pphat.me' }, { label: 'GitHub ↗', href: GITHUB_URL }, { label: 'LinkedIn ↗', href: LINKEDIN_URL }, { label: 'Telegram ↗', href: TELEGRAM_URL }, { label: 'X ↗', href: X_URL }] },
                     ]}
                     bottom={<span>© 2026 LEAT Sophat (PPhat)</span>}
