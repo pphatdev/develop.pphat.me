@@ -8,14 +8,16 @@
  */
 
 import {
-    AGENTS, CONTACT_URL, EMAIL, FAQS, GITHUB_URL, LINKEDIN_URL, PACKAGES, PROJECTS, PROJECTS_URL,
+    AGENTS, CONTACT_URL, FAQS, GITHUB_URL, LINKEDIN_URL, PACKAGES, PROJECTS, PROJECTS_URL,
     PROJECT_COUNT, SERVICES, STACK, TEAM, TELEGRAM_URL, X_URL, type Package, type TeamMember,
 } from '../content';
 import type { CSSProperties } from 'react';
 import AnimatedBeamFanIn from '@/components/shadcn-space/animated-beam/animated-beam-04';
 import { BackToTop, SiteFooter, SiteNav, SkipLink } from '@/features/site/components/SiteChrome';
 import AgentBuild from './AgentBuild';
-import { AgentAvatar, BeamCta, MetalBadgeLabel, MetalHeadline } from './effects';
+import ContactSection from './ContactSection';
+import StackSection from './StackSection';
+import { AgentAvatar, BeamCard, MetalBadgeLabel, MetalHeadline } from './effects';
 import FluidCursor from './FluidCursor';
 
 /** The hero title's first line, one entry per word for its entrance. */
@@ -179,16 +181,21 @@ export default function HomePage() {
                     <section className="section" id="services" data-scroll="down" aria-labelledby="services-title">
                         <SectionHead id="services" title="What I can do for you" sub="Three ways to work together. Pick one, or combine them into one project." />
                         <div className="grid grid--3">
-                            {SERVICES.map((s) => (
-                                <article className="card" key={s.id}>
-                                    <h3>{s.title}</h3>
-                                    <p>{s.blurb}</p>
-                                    <Checks items={s.features} />
-                                    <Chips items={s.stack} />
-                                </article>
-                            ))}
+                            {SERVICES.map((s) => {
+                                const card = (
+                                    <article className={s.featured ? 'card service-card--featured' : 'card'} key={s.id}>
+                                        <h3>{s.title}</h3>
+                                        <p>{s.blurb}</p>
+                                        <Checks items={s.features} />
+                                        <Chips items={s.stack} />
+                                    </article>
+                                );
+                                return s.featured ? <BeamCard key={s.id}>{card}</BeamCard> : card;
+                            })}
                         </div>
                     </section>
+
+                    <StackSection />
 
                     <section className="section" id="work" data-scroll="diagonal" aria-labelledby="work-title">
                         <SectionHead id="work" title="Recent work" sub="Client sites and the products I run myself." />
@@ -203,19 +210,6 @@ export default function HomePage() {
                             ))}
                         </div>
                         <p className="section-more"><a className="link" href={PROJECTS_URL}>See all {PROJECT_COUNT} projects ↗</a></p>
-                    </section>
-
-                    <section className="section" id="stack" data-scroll="curve" aria-labelledby="stack-title">
-                        <SectionHead id="stack" title="Tech stack" sub="Tools I use every week, from first commit to deploy." />
-                        <div className="table-wrap">
-                            <table className="table">
-                                <tbody>
-                                    {STACK.map((g) => (
-                                        <tr key={g.area}><th scope="row">{g.area}</th><td><Chips items={g.tools} /></td></tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
                     </section>
 
                     <section className="section" id="agents" data-scroll="left" aria-labelledby="agents-title">
@@ -258,20 +252,7 @@ export default function HomePage() {
                         </div>
                     </section>
 
-                    <section className="section contact" id="contact" data-scroll="down" aria-labelledby="contact-title">
-                        <SectionHead id="contact" title="Have a project in mind?" sub="Send a short message or an email about what you need. I reply to every one." />
-                        <div className="buttons">
-                            <BeamCta href={CONTACT_URL}>Start a project</BeamCta>
-                            <a className="btn btn--secondary btn--contact" href={`mailto:${EMAIL}`}>
-                                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 4h11v8h-11zM2.5 4.5 8 9l5.5-4.5" /></svg>
-                                {EMAIL}
-                            </a>
-                            <a className="btn btn--secondary btn--contact" href={TELEGRAM_URL}>
-                                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M14 2.5 1.8 7.3l4.1 1.5 1.6 4.7 2.3-2.6 3 2.3L14 2.5ZM5.9 8.8 12 4.6" /></svg>
-                                Telegram ↗
-                            </a>
-                        </div>
-                    </section>
+                    <ContactSection />
                 </main>
 
                 <SiteFooter

@@ -7,6 +7,7 @@
  * - MetalHeadline: Liquid metal, Text type, on the hero title's second line (a key headline),
  *   drawn in the title's italic serif (Instrument Serif).
  * - MetalBadgeLabel: Liquid metal, Badge type, on a featured price package.
+ * - BeamCard: Border beam, Pulse outside, on the featured service card.
  *
  * The hero's self-building canvas (agent cursors, Thinking orbs + Border beam) lives in AgentBuild.tsx,
  * and the fluid behind it in FluidCursor.tsx.
@@ -49,6 +50,19 @@ export function BeamCta({ href, children }: { href: string; children: ReactNode 
                     <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg>
                 </span>
             </a>
+        </BorderBeam>
+    );
+}
+
+/**
+ * A card that stands out in its row: a glow that breathes outside its edge. The card needs an
+ * opaque fill and a 1px border for the pulse to ride. The pulse handles reduced motion itself
+ * (it stays off), so the card's accent border is the cue that doesn't move.
+ */
+export function BeamCard({ children }: { children: ReactNode }) {
+    return (
+        <BorderBeam className="beam-card" size="pulse-outside" colorVariant="ocean" theme="dark">
+            {children}
         </BorderBeam>
     );
 }
