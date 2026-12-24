@@ -325,19 +325,6 @@ function Card({ story, s, live, running, run }: CardProps) {
             </figcaption>
             <p className="agent-build-brief"><span>Brief</span>{story.brief}</p>
 
-            {/* The plan: one step per task, in its agent's colour; done, current, still to come. */}
-            <ol className="ab-steps" aria-hidden="true">
-                {tasks.map((t, i) => {
-                    const agent = BUILD_AGENTS.find((a) => a.id === t.agent)!;
-                    const state = i < s.task || done ? 'is-done' : current && i === s.task ? 'is-now' : '';
-                    return (
-                        <li key={t.say} className={state || undefined} style={{ '--agent': agent.color } as CSSProperties}>
-                            <span className="ab-step-text"><b>{agent.name}</b>{t.say}</span>
-                        </li>
-                    );
-                })}
-            </ol>
-
             <div className="ab-board" role="img" aria-label={story.aria}>
                 <div className="ab-frame" style={box(FRAME.x, FRAME.y, FRAME.w, FRAME.h)} />
 
