@@ -22,6 +22,38 @@ const WordpressIcon = (props: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+// EmDash mark from its docs favicon (MIT), github.com/emdash-cms/emdash
+const EmdashIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 75 75" fill="none" {...props}>
+    <rect x="3" y="3" width="69" height="69" rx="10.518" stroke="url(#animated-beam-04-emdash-border)" strokeWidth="6" />
+    <rect x="18" y="34" width="39.3661" height="6.56101" fill="url(#animated-beam-04-emdash-dash)" />
+    <defs>
+      <linearGradient id="animated-beam-04-emdash-border" x1="-42.9996" y1="124" x2="92.4233" y2="-41.7456" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#0F006B" />
+        <stop offset="0.0833" stopColor="#281A81" />
+        <stop offset="0.1667" stopColor="#5D0C83" />
+        <stop offset="0.25" stopColor="#911475" />
+        <stop offset="0.3333" stopColor="#CE2F55" />
+        <stop offset="0.4167" stopColor="#FF6633" />
+        <stop offset="0.5" stopColor="#F6821F" />
+        <stop offset="0.5833" stopColor="#FBAD41" />
+        <stop offset="0.6667" stopColor="#FFCD89" />
+        <stop offset="0.75" stopColor="#FFE9CB" />
+        <stop offset="0.8333" stopColor="#FFF7EC" />
+        <stop offset="0.9167" stopColor="#FFF8EE" />
+        <stop offset="1" stopColor="white" />
+      </linearGradient>
+      <linearGradient id="animated-beam-04-emdash-dash" x1="91.4992" y1="27.4982" x2="28.1217" y2="54.1775" gradientUnits="userSpaceOnUse">
+        <stop stopColor="white" />
+        <stop offset="0.1293" stopColor="#FFF8EE" />
+        <stop offset="0.6171" stopColor="#FBAD41" />
+        <stop offset="0.848" stopColor="#F6821F" />
+        <stop offset="1" stopColor="#FF6633" />
+      </linearGradient>
+    </defs>
+  </svg>
+);
+
 const GmailIcon = (props: SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 20.2143 15.2381" {...props}>
     <path
@@ -96,10 +128,11 @@ const modelKeyframes = `@keyframes animated-beam-04-model {
 const OUTPUT_PATH = "M200 150 H330";
 
 const sources = [
-  { label: "GitHub", icon: GithubIcon, y: 60, position: "top-1/5", iconClass: "size-5 text-foreground", beamClass: "stroke-sky-400" },
-  { label: "Gmail", icon: GmailIcon, y: 120, position: "top-2/5", iconClass: "h-4 w-5", beamClass: "stroke-red-400" },
-  { label: "GitLab", icon: GitlabIcon, y: 180, position: "top-3/5", iconClass: "size-5", beamClass: "stroke-orange-400" },
-  { label: "WordPress", icon: WordpressIcon, y: 240, position: "top-4/5", iconClass: "size-5 text-foreground", beamClass: "stroke-blue-400" },
+  { label: "GitHub", icon: GithubIcon, y: 30, position: "top-1/10", iconClass: "size-5 text-foreground", beamClass: "stroke-sky-400" },
+  { label: "Gmail", icon: GmailIcon, y: 90, position: "top-3/10", iconClass: "h-4 w-5", beamClass: "stroke-red-400" },
+  { label: "GitLab", icon: GitlabIcon, y: 150, position: "top-1/2", iconClass: "size-5", beamClass: "stroke-orange-400" },
+  { label: "WordPress", icon: WordpressIcon, y: 210, position: "top-7/10", iconClass: "size-5 text-foreground", beamClass: "stroke-blue-400" },
+  { label: "EmDash", icon: EmdashIcon, y: 270, position: "top-9/10", iconClass: "size-5", beamClass: "stroke-amber-300" },
 ].map((source) => ({
   ...source,
   // Straight out of the tile, then an S-curve into the hub

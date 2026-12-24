@@ -236,7 +236,7 @@ export default function HomePage() {
                         <SectionHead id="workflow" title="Agents flow" sub="Agents read from the tools your team already uses, think it through with Claude, Gemini, GPT or another model, and sync the result into your app." />
                         <figure className="workflow-frame">
                             <AnimatedBeamFanIn />
-                            <figcaption className="sr-only">GitHub, Gmail, GitLab and WordPress feed an AI model such as Claude, Gemini or GPT, which syncs the result into your app.</figcaption>
+                            <figcaption className="sr-only">GitHub, Gmail, GitLab, WordPress and EmDash feed an AI model such as Claude, Gemini or GPT, which syncs the result into your app.</figcaption>
                         </figure>
                     </section>
 
