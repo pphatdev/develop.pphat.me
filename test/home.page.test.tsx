@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import HomePage from '../src/features/home/components/HomePage'
-import { AGENTS, AGENT_PORTAL, AGENT_SEO, EMAIL, FAQS, TELEGRAM_URL, PACKAGES, PROJECTS, SERVICES, STACK, TEAM } from '../src/features/home/content'
+import { AGENTS, AGENT_PORTAL, AGENT_SEO, EMAIL, FAQS, TELEGRAM_URL, PACKAGES, PROJECTS, PROJECT_COUNT, SERVICES, STACK, TEAM } from '../src/features/home/content'
 import { STORIES } from '../src/features/home/components/AgentBuild'
 import { SEO_DESCRIPTION, STRUCTURED_DATA, homeHead, jsonLd } from '../src/features/home/seo'
 
@@ -14,9 +14,18 @@ describe('services page', () => {
     expect(html).toContain('id="top"')
   })
 
+  it('leads the hero with the slide CTA, the team, the stack marquee and an empty fluid canvas', () => {
+    expect(html).toContain('<a class="btn btn--slide" href="https://pphat.me/contact"><span class="btn-slide-label">Start a project</span>')
+    expect(html).toContain('<b>A team of <!-- -->3</b>')
+    expect(html).toContain(`<span>${PROJECT_COUNT}<!-- --> projects shipped</span>`)
+    // The tools are listed once for screen readers; the loop's second copy is hidden.
+    expect(html).toContain('<ul class="marquee-track" aria-label="Tech stack">')
+    expect(html).toContain('<ul class="marquee-track" aria-hidden="true">')
+    expect(html).toMatch(/<div class="hero-fluid" aria-hidden="true"><canvas aria-hidden="true"><\/canvas><\/div>/)
+  })
+
   it('server-renders the plain fallbacks of every effect', () => {
     // Metal and the bot canvases paint only after hydration; the server sends usable markup.
-    expect(html).toContain('<a class="btn btn--primary" href="https://pphat.me/contact">Start a project</a>')
     expect(html).toContain('beam-cta')
     expect(html.match(/<canvas[^>]*data-bot-avatar/g)).toHaveLength(AGENTS.length)
     expect(html).toContain('<span class="metal-line">built end to end.</span>')
@@ -74,7 +83,7 @@ describe('services page', () => {
     expect(SEO_DESCRIPTION.length).toBeGreaterThanOrEqual(50)
     expect(SEO_DESCRIPTION.length).toBeLessThanOrEqual(160)
     expect(head.links).toContainEqual({ rel: 'canonical', href: 'https://pphat.dev/' })
-    expect(head.links.map((l) => l.href)).toContain('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap')
+    expect(head.links.map((l) => l.href)).toContain('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap')
   })
 
   it('embeds valid schema.org data listing every service', () => {

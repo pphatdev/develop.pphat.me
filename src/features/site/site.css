@@ -150,15 +150,83 @@ body:has(.pp-site)::before, body:has(.pp-site)::after { display: none; }
 }
 .hero-badge b { font-weight: 500; color: var(--text); }
 .hero-badge-dim { color: #939393; margin-left: 4px; }
-/* Sizes in step with MetalHeadline's font (effects.tsx): 56/60, 46/50 at 900px and under, 34/40 under 640px */
-.hero h1 { margin-top: 14px; max-width: 900px; font-size: 56px; line-height: 60px; letter-spacing: -0.022em; }
-.hero h1 .metal-line { letter-spacing: normal; } /* the canvas draws without tracking; the fallback matches it */
+/* The title: Inter at 60/64 (46/50 at 900px and under, 34/40 under 640px), its second line in
+   italic Instrument Serif, a size up since the serif runs small. That line's sizes are in step
+   with MetalHeadline's canvas font (effects.tsx: METAL_FONT): 72/76, 54/58, 42/46. */
+.hero h1 { margin-top: 14px; max-width: 960px; font-size: 60px; line-height: 64px; letter-spacing: -0.025em; }
+.hero h1 .metal-line {
+  font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400;
+  font-size: 72px; line-height: 76px; letter-spacing: normal; /* the canvas draws without tracking; the fallback matches it */
+}
+/* The fluid canvas (FluidCursor) behind the hero, under the content: the full width and height
+   of the screen from the top of the page (--hero-fluid-top reaches up past the nav), its last
+   tenth fading out so the dye never stops at a hard edge */
+.hero-fluid {
+  --hero-fluid-top: 96px;
+  position: absolute; z-index: -1; top: calc(var(--hero-fluid-top) * -1); left: 50%; translate: -50% 0;
+  width: 100vw; height: 100vh; height: calc(100svh + var(--hero-fluid-top)); pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 90%, transparent);
+}
+.hero-fluid canvas { display: block; width: 100%; height: 100%; }
 .subtitle { margin-top: 20px; max-width: 560px; font-size: 17px; line-height: 27px; color: var(--text-muted); }
 .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
 .hero .buttons { margin-top: 32px; }
-/* The stack, quieter than the buttons: outlined, muted */
-.hero .chips { justify-content: center; gap: 8px; margin-top: 36px; }
-.hero .chip { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); color: var(--text-muted); }
+/* CTA and team proof side by side */
+.hero .hero-actions { align-items: center; gap: 28px; }
+/* Slide CTA: a white pill with a dark arrow chip on the right; on hover the padding swaps and
+   the chip slides to the left and turns, pointing ahead */
+.pp-site .btn--slide {
+  position: relative; overflow: hidden; height: 48px; padding: 0 56px 0 24px; font-size: 15px; font-weight: 600; letter-spacing: -0.005em;
+  background: #ffffff; color: #0d0d0d; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 28px rgba(85, 207, 255, 0.18);
+  transition: padding 500ms cubic-bezier(0.65, 0, 0.35, 1), box-shadow 300ms ease;
+}
+.pp-site .btn--slide, .pp-site .btn--slide:hover { color: #0d0d0d; } /* beats the starter's a:hover colour */
+.btn-slide-label { position: relative; z-index: 1; }
+.btn-slide-arrow {
+  position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; background: #0d0d0d; color: #ffffff;
+  transition: right 500ms cubic-bezier(0.65, 0, 0.35, 1), rotate 500ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.btn-slide-arrow svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pp-site .btn--slide:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) {
+  .pp-site .btn--slide:hover { padding: 0 24px 0 56px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 10px 32px rgba(85, 207, 255, 0.28); }
+  .pp-site .btn--slide:hover .btn-slide-arrow { right: calc(100% - 44px); rotate: 45deg; }
+}
+/* Team proof: overlapping photos, then the team and its count */
+.pp-site .hero-proof { display: inline-flex; align-items: center; gap: 14px; text-align: left; color: var(--text); }
+.hero-avatars { display: flex; }
+.hero-avatars img {
+  width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--card-bg);
+  box-shadow: 0 0 0 2px var(--bg); transition: margin 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hero-avatars img + img { margin-left: -10px; }
+@media (hover: hover) { .hero-proof:hover .hero-avatars img + img { margin-left: -2px; } }
+.hero-proof-text { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 18px; color: var(--text-muted); }
+.hero-proof-text b { font-size: 14px; font-weight: 500; color: var(--text); }
+/* Stack marquee: a label between two fading rules, then the tools scrolling left, faded at
+   both edges and paused on hover; still and wrapped under reduced motion */
+.hero-marquee { width: 100%; max-width: 1008px; margin-top: 56px; }
+.hero-marquee-label { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 13px; color: var(--text-faint); }
+.hero-marquee-label::before, .hero-marquee-label::after { content: ""; width: 120px; height: 1px; }
+.hero-marquee-label::before { background: linear-gradient(to left, rgba(255, 255, 255, 0.18), transparent); }
+.hero-marquee-label::after { background: linear-gradient(to right, rgba(255, 255, 255, 0.18), transparent); }
+.marquee {
+  --gap: 12px; display: flex; gap: var(--gap); margin-top: 20px; overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+.marquee-track { display: flex; flex: none; gap: var(--gap); margin: 0; padding: 0; list-style: none; animation: marquee 42s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-track li {
+  display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 50px; white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); font-size: 13px; font-weight: 500; color: var(--text-muted);
+}
+@keyframes marquee { to { transform: translateX(calc(-100% - var(--gap))); } }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { flex-wrap: wrap; justify-content: center; mask-image: none; }
+  .marquee-track { flex-wrap: wrap; justify-content: center; animation: none; }
+  .marquee-track[aria-hidden] { display: none; }
+}
 
 /* Chips */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -282,6 +350,7 @@ a.card:hover { background: #1c1c1c; }
 /* ≤ 900px */
 @media (max-width: 900px) {
   .hero h1 { font-size: 46px; line-height: 50px; }
+  .hero h1 .metal-line { font-size: 54px; line-height: 58px; }
   .site-nav { flex-wrap: wrap; }
   .site-nav-left { flex-wrap: wrap; gap: 12px; width: 100%; }
   .nav-pills { width: calc(100% + var(--app-gutter) * 2); overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--app-gutter) * -1); padding: 0 var(--app-gutter); }
@@ -302,9 +371,14 @@ a.card:hover { background: #1c1c1c; }
   .app { padding-bottom: 48px; }
   .hero { padding-top: 48px; }
   .hero h1 { font-size: 34px; line-height: 40px; letter-spacing: -0.018em; }
+  .hero h1 .metal-line { font-size: 42px; line-height: 46px; }
+  .hero-fluid { --hero-fluid-top: 48px; }
   .subtitle { margin-top: 16px; font-size: 16px; line-height: 25px; }
   .hero .buttons { margin-top: 28px; }
-  .hero .chips { margin-top: 28px; }
+  .hero .hero-actions { gap: 20px; }
+  .pp-site .hero-proof { justify-content: center; }
+  .hero-marquee { margin-top: 40px; }
+  .hero-marquee-label::before, .hero-marquee-label::after { width: 40px; }
   .section { margin-top: 56px; }
   .section-title { font-size: 23px; }
   .section-head { margin-bottom: 28px; }
@@ -317,11 +391,10 @@ a.card:hover { background: #1c1c1c; }
 }
 
 /* ── libraries-dev effects ─────────────────────────────────────────
-   Hero CTA: Liquid metal button (MetalFx paints its own #272727 fill).
-   Contact CTA: Border beam pulse-inner. Agents: one Bot avatar per card.
+   Hero title: Liquid metal text. Contact CTA: Border beam pulse-inner.
+   Agents: one Bot avatar per card.
    Each effect falls back to the plain component before hydration, without
    WebGL2, and under prefers-reduced-motion. */
-.pp-site .btn--metal { background: #272727; color: #ffffff; }
 .pp-site .beam-cta { display: inline-flex; border-radius: 26px; }
 /* Contact CTA: a larger white pill with an arrow chip that nudges on hover */
 .pp-site .btn--cta {
@@ -351,7 +424,7 @@ a.card:hover { background: #1c1c1c; }
 }
 
 /* Hero entrance on first load: nav, badge, the title word by word, the metal line, subtitle,
-   buttons, chips (one by one), then the storytelling card. Opacity, transform and a short
+   the CTA row, the stack marquee, then the storytelling card. Opacity, transform and a short
    blur only; one pass, nothing repeats. --i staggers siblings. */
 .pp-site:has(.hero) .site-nav { animation: hero-drop 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .pp-site .hero-badge { animation: hero-rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both; }
@@ -362,22 +435,16 @@ a.card:hover { background: #1c1c1c; }
 .pp-site .hero .metal-line { animation: hero-metal 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) 640ms both; }
 .pp-site .hero .subtitle { animation: hero-rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 820ms both; }
 .pp-site .hero .buttons { animation: hero-rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 940ms both; }
-.pp-site .hero .chips .chip { animation: hero-pop 600ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
-.pp-site .hero .chips .chip:nth-child(1) { animation-delay: 1060ms; }
-.pp-site .hero .chips .chip:nth-child(2) { animation-delay: 1110ms; }
-.pp-site .hero .chips .chip:nth-child(3) { animation-delay: 1160ms; }
-.pp-site .hero .chips .chip:nth-child(4) { animation-delay: 1210ms; }
-.pp-site .hero .chips .chip:nth-child(5) { animation-delay: 1260ms; }
-.pp-site .hero .chips .chip:nth-child(6) { animation-delay: 1310ms; }
+.pp-site .hero .hero-marquee { animation: hero-rise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 1080ms both; }
+.pp-site .hero-fluid { animation: hero-aura 1200ms ease 400ms both; }
 @keyframes hero-drop { from { opacity: 0; transform: translateY(-16px); } }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes hero-word { from { opacity: 0; transform: translateY(0.45em) rotate(2deg); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
 /* No scale or letter-spacing: MetalText measures this box when it mounts */
 @keyframes hero-metal { from { opacity: 0; transform: translateY(0.3em); filter: blur(14px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes hero-pop { from { opacity: 0; transform: translateY(8px) scale(0.9); } }
 @media (prefers-reduced-motion: reduce) {
   .pp-site:has(.hero) .site-nav, .pp-site .hero-badge, .pp-site .hero-word, .pp-site .hero .metal-line,
-  .pp-site .hero .subtitle, .pp-site .hero .buttons, .pp-site .hero .chips .chip, .hero::before, .hero::after { animation: none; }
+  .pp-site .hero .subtitle, .pp-site .hero .buttons, .pp-site .hero .hero-marquee, .pp-site .hero-fluid, .hero::before, .hero::after { animation: none; }
 }
 
 /* Hero title: the second line carries the metal; MetalText sizes itself from the font */
