@@ -9,7 +9,7 @@
 
 import {
     AGENTS, CONTACT_URL, FAQS, GITHUB_URL, LINKEDIN_URL, PACKAGES, PROJECTS, PROJECTS_URL,
-    PROJECT_COUNT, SERVICES, STACK, X_URL, type Package,
+    PROJECT_COUNT, SERVICES, STACK, TEAM, X_URL, type Package, type TeamMember,
 } from '../content';
 import type { CSSProperties } from 'react';
 import { API, DOCS } from '../seo';
@@ -47,6 +47,21 @@ function SectionHead({ id, title, sub }: { id: string; title: string; sub?: stri
     );
 }
 
+function TeamCard({ m }: { m: TeamMember }) {
+    const body = <>
+        {m.photo
+            ? <img className="team-photo" src={m.photo} alt="" width={64} height={64} loading="lazy" decoding="async" />
+            : <span className="team-photo team-photo--initial" aria-hidden="true">{m.name.charAt(0).toUpperCase()}</span>}
+        <h3>{m.name}{m.url && ' ↗'}</h3>
+        <p>{m.role}</p>
+    </>;
+    return (
+        <li className="team-item">
+            {m.url ? <a className="card team-card" href={m.url}>{body}</a> : <div className="card team-card">{body}</div>}
+        </li>
+    );
+}
+
 function PackageCard({ p }: { p: Package }) {
     return (
         <article className={`card price-card${p.featured ? ' price-card--featured' : ''}`}>
@@ -65,7 +80,7 @@ function Pricing() {
         .map((service) => ({ service, packages: PACKAGES.filter((p) => p.service === service.id) }))
         .filter((g) => g.packages.length > 0);
     return (
-        <section className="section" id="pricing" aria-labelledby="pricing-title">
+        <section className="section" id="pricing" data-scroll="curve" aria-labelledby="pricing-title">
             <SectionHead id="pricing" title="Pricing" sub="Clear packages with the features listed. Need something else? Ask for a quote." />
             {groups.length === 0 ? (
                 <div className="card quote-card">
@@ -110,7 +125,7 @@ export default function HomePage({ version, colo }: HomePageProps) {
                         <AgentBuild />
                     </section>
 
-                    <section className="section" id="services" aria-labelledby="services-title">
+                    <section className="section" id="services" data-scroll="down" aria-labelledby="services-title">
                         <SectionHead id="services" title="What I can do for you" sub="Three ways to work together. Pick one, or combine them into one project." />
                         <div className="grid grid--3">
                             {SERVICES.map((s) => (
@@ -124,7 +139,7 @@ export default function HomePage({ version, colo }: HomePageProps) {
                         </div>
                     </section>
 
-                    <section className="section" id="work" aria-labelledby="work-title">
+                    <section className="section" id="work" data-scroll="diagonal" aria-labelledby="work-title">
                         <SectionHead id="work" title="Recent work" sub="Client sites and the products I run myself." />
                         <div className="grid grid--3">
                             {PROJECTS.map((p) => (
@@ -139,7 +154,7 @@ export default function HomePage({ version, colo }: HomePageProps) {
                         <p className="section-more"><a className="link" href={PROJECTS_URL}>See all {PROJECT_COUNT} projects ↗</a></p>
                     </section>
 
-                    <section className="section" id="stack" aria-labelledby="stack-title">
+                    <section className="section" id="stack" data-scroll="curve" aria-labelledby="stack-title">
                         <SectionHead id="stack" title="Tech stack" sub="Tools I use every week, from first commit to deploy." />
                         <div className="table-wrap">
                             <table className="table">
@@ -152,7 +167,7 @@ export default function HomePage({ version, colo }: HomePageProps) {
                         </div>
                     </section>
 
-                    <section className="section" id="agents" aria-labelledby="agents-title">
+                    <section className="section" id="agents" data-scroll="left" aria-labelledby="agents-title">
                         <SectionHead id="agents" title="Agents, built and used" sub="I build agents for clients, publish the skills I use, and work with them every day." />
                         <ol className="grid grid--3">
                             {AGENTS.map((a, i) => (
@@ -166,9 +181,16 @@ export default function HomePage({ version, colo }: HomePageProps) {
                         </ol>
                     </section>
 
+                    <section className="section" id="team" data-scroll="hook" aria-labelledby="team-title">
+                        <SectionHead id="team" title="Meet my team" />
+                        <ul className="grid grid--3">
+                            {TEAM.map((m) => <TeamCard key={m.name} m={m} />)}
+                        </ul>
+                    </section>
+
                     <Pricing />
 
-                    <section className="section" id="faq" aria-labelledby="faq-title">
+                    <section className="section" id="faq" data-scroll="down" aria-labelledby="faq-title">
                         <SectionHead id="faq" title="Questions" />
                         <div className="faq">
                             {FAQS.map((f) => (
@@ -177,7 +199,7 @@ export default function HomePage({ version, colo }: HomePageProps) {
                         </div>
                     </section>
 
-                    <section className="section contact" id="contact" aria-labelledby="contact-title">
+                    <section className="section contact" id="contact" data-scroll="down" aria-labelledby="contact-title">
                         <SectionHead id="contact" title="Have a project in mind?" sub="Send a short message about what you need. I reply to every one." />
                         <div className="buttons">
                             <BeamCta href={CONTACT_URL}>Start a project</BeamCta>
@@ -190,7 +212,7 @@ export default function HomePage({ version, colo }: HomePageProps) {
                     tagline="Web apps, APIs and AI agents, from Phnom Penh."
                     columns={[
                         { title: 'Services', links: SERVICES.map((sv) => ({ label: sv.title, href: '#services' })) },
-                        { title: 'Explore', links: [{ label: 'Work', href: '#work' }, { label: 'Tech stack', href: '#stack' }, { label: 'Agents', href: '#agents' }, { label: 'Pricing', href: '#pricing' }, { label: 'API docs', href: DOCS }] },
+                        { title: 'Explore', links: [{ label: 'Work', href: '#work' }, { label: 'Tech stack', href: '#stack' }, { label: 'Agents', href: '#agents' }, { label: 'Team', href: '#team' }, { label: 'Pricing', href: '#pricing' }, { label: 'API docs', href: DOCS }] },
                         { title: 'Elsewhere', links: [{ label: 'pphat.me ↗', href: 'https://pphat.me' }, { label: 'GitHub ↗', href: GITHUB_URL }, { label: 'LinkedIn ↗', href: LINKEDIN_URL }, { label: 'X ↗', href: X_URL }] },
                     ]}
                     bottom={<>

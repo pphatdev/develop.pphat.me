@@ -124,6 +124,18 @@ a.card:hover { background: #1c1c1c; }
 .card-label { font-size: 11px; line-height: 14px; color: var(--text-faint); }
 .card-label--client { color: var(--accent); }
 
+/* Team card: photo (or the name's initial) above the name and role */
+.team-item { display: flex; }
+.team-card { flex: 1; }
+.team-photo {
+  width: 64px; height: 64px; margin-bottom: 10px; border-radius: 50%; object-fit: cover;
+  background: var(--chip-bg); box-shadow: var(--card-ring);
+}
+.team-photo--initial {
+  display: grid; place-items: center; font-size: 24px; font-weight: 600; color: var(--accent);
+  background: var(--accent-soft);
+}
+
 /* Check list */
 .checks { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .checks li { position: relative; padding-left: 22px; font-size: 14px; line-height: 20px; color: var(--text-body); }
@@ -658,3 +670,50 @@ a.card:hover { background: #1c1c1c; }
 
 /* Site nav: the page you're on */
 .nav-pill[aria-current="page"] { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+
+/* ── Scroll motion ─────────────────────────────────────────────────
+   Each section's heading, cards and rows travel into place as they scroll up from the bottom of
+   the screen, finishing about the middle. The motion follows the scroll itself (CSS scroll-driven
+   animations, no JS), so it runs backwards when scrolling up. Every section names its path in data-scroll:
+     down ↓ · diagonal ↘ · curve ⤵ (right, then down) · left ← · hook ↪ (up from the left, then right)
+   Items in one row of a grid start a little after each other. The last sections (FAQ, contact)
+   finish as soon as they are fully on screen, because the page may end before they reach the middle.
+   Browsers without animation-timeline, and prefers-reduced-motion, keep the page still. Only
+   opacity, translate, rotate and scale move, so it stays on the compositor. */
+.pp-site { overflow-x: clip; } /* sideways starts must not add a horizontal scrollbar on phones */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* :where() keeps this at the specificity of `.pp-site [data-scroll]`, so the rules below win. */
+    .pp-site [data-scroll] :where(.section-head, .grid > *, .table-wrap, .quote-card, .faq > details, .section-more),
+    .pp-site [data-scroll] > :where(.buttons) {
+      --n: 0;
+      animation: scroll-down linear both;
+      animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
+      animation-timeline: view();
+      animation-range: cover calc(var(--n) * 5%) cover calc(40% + var(--n) * 5%);
+    }
+    .pp-site [data-scroll] .grid > :nth-child(3n + 2) { --n: 1; }
+    .pp-site [data-scroll] .grid > :nth-child(3n + 3) { --n: 2; }
+    .pp-site :is(#faq, #contact) :is(.section-head, .faq > details, .buttons) { animation-range: entry 0% entry 100%; }
+
+    .pp-site [data-scroll="diagonal"] :is(.section-head, .grid > *, .section-more) { animation-name: scroll-diagonal; }
+    .pp-site [data-scroll="curve"] :is(.section-head, .grid > *, .table-wrap, .quote-card) { animation-name: scroll-curve; }
+    .pp-site [data-scroll="left"] :is(.section-head, .grid > *) { animation-name: scroll-left; }
+    .pp-site [data-scroll="hook"] :is(.section-head, .grid > *) { animation-name: scroll-hook; }
+  }
+}
+
+@keyframes scroll-down { from { opacity: 0; translate: 0 -90px; scale: 0.94; } }
+@keyframes scroll-diagonal { from { opacity: 0; translate: -140px -90px; rotate: -3deg; } }
+@keyframes scroll-curve {
+  0% { opacity: 0; translate: -160px -110px; rotate: -10deg; }
+  50% { opacity: 0.7; translate: -20px -80px; rotate: -4deg; }
+  100% { opacity: 1; translate: 0 0; rotate: 0deg; }
+}
+@keyframes scroll-left { from { opacity: 0; translate: 180px 0; scale: 0.95; } }
+@keyframes scroll-hook {
+  0% { opacity: 0; translate: -150px 110px; rotate: 8deg; }
+  50% { opacity: 0.7; translate: -40px -30px; rotate: 3deg; }
+  100% { opacity: 1; translate: 0 0; rotate: 0deg; }
+}
