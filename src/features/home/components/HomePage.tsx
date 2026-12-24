@@ -14,10 +14,52 @@ import {
 import type { CSSProperties } from 'react';
 import { BackToTop, SiteFooter, SiteNav, SkipLink } from '@/features/site/components/SiteChrome';
 import AgentBuild from './AgentBuild';
-import { AgentAvatar, BeamCta, MetalBadgeLabel, MetalCta, MetalHeadline } from './effects';
+import { AgentAvatar, BeamCta, MetalBadgeLabel, MetalHeadline } from './effects';
+import FluidCursor from './FluidCursor';
 
 /** The hero title's first line, one entry per word for its entrance. */
 const HERO_WORDS = ['Web', 'apps,', 'APIs', 'and', 'AI', 'agents,'];
+/** The fluid's dye behind the hero, in turn: blue, sky, teal, violet. */
+const FLUID_COLORS = ['#2563eb', '#55cfff', '#14b8a6', '#b79cff'];
+/** Every tool in the stack, once, for the hero's marquee. */
+const STACK_TOOLS = STACK.flatMap((g) => g.tools);
+
+/** The hero's primary CTA: a pill whose arrow chip slides across and turns on hover. */
+const SlideCta = ({ href, children }: { href: string; children: string }) => (
+    <a className="btn btn--slide" href={href}>
+        <span className="btn-slide-label">{children}</span>
+        <span className="btn-slide-arrow" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="16" height="16"><path d="M5 11 11 5M6 5h5v5" /></svg>
+        </span>
+    </a>
+);
+
+/** The team's faces beside the CTA, linking to the Team section. */
+const TeamProof = () => (
+    <a className="hero-proof" href="#team">
+        <span className="hero-avatars" aria-hidden="true">
+            {TEAM.filter((m) => m.photo).map((m) => <img key={m.name} src={m.photo} alt="" width={40} height={40} decoding="async" />)}
+        </span>
+        <span className="hero-proof-text">
+            <b>A team of {TEAM.length}</b>
+            <span>{PROJECT_COUNT} projects shipped</span>
+        </span>
+    </a>
+);
+
+/** The stack, scrolling under the hero: two copies of the list, the second only for the loop. */
+const StackMarquee = () => (
+    <div className="hero-marquee">
+        <p className="hero-marquee-label">Built with the tools we use every day</p>
+        <div className="marquee">
+            {[0, 1].map((copy) => (
+                <ul className="marquee-track" key={copy} aria-label={copy ? undefined : 'Tech stack'} aria-hidden={copy ? true : undefined}>
+                    {STACK_TOOLS.map((t) => <li key={t}>{t}</li>)}
+                </ul>
+            ))}
+        </div>
+    </div>
+);
 
 /** One bot body per agent card; idle, because none of them reports a live status. */
 const AGENT_BOTS = ['clover', 'flower', 'mech'] as const;
@@ -100,6 +142,7 @@ export default function HomePage() {
 
                 <main id="main">
                     <section className="hero" aria-labelledby="hero-title">
+                        <div className="hero-fluid" aria-hidden="true"><FluidCursor colors={FLUID_COLORS} /></div>
                         <span className="hero-badge"><b>5+ years</b><span className="hero-badge-dim">· Phnom Penh, Cambodia</span></span>
                         <h1 id="hero-title" aria-label="Web apps, APIs and AI agents, built end to end.">
                             {/* Word by word for the entrance (see .hero-word in site.css); the h1's label reads it whole. */}
@@ -107,11 +150,11 @@ export default function HomePage() {
                             <br /><MetalHeadline>built end to end.</MetalHeadline>
                         </h1>
                         <p className="subtitle">I’m Sophat (PPhat), a senior front-end developer. I take your product from idea to production, with the API and agents behind it.</p>
-                        <div className="buttons">
-                            <MetalCta href={CONTACT_URL}>Start a project</MetalCta>
-                            <a className="btn btn--secondary" href="#pricing">See pricing</a>
+                        <div className="buttons hero-actions">
+                            <SlideCta href={CONTACT_URL}>Start a project</SlideCta>
+                            <TeamProof />
                         </div>
-                        <Chips items={['React', 'Next.js', 'TypeScript', 'Laravel', 'Node.js', 'Cloudflare']} />
+                        <StackMarquee />
                         <AgentBuild />
                     </section>
 

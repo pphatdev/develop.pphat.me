@@ -1,14 +1,15 @@
 /**
  * libraries-dev effects used on the services page, placed by that skill's decision rules:
  *
- * - MetalCta: Liquid metal, Button type, on the hero's "Start a project" (a CTA that sells).
  * - BeamCta: Border beam, Pulse outside, on the contact CTA (a button to highlight). The glow
  *   stays outside the pill, so the white fill and its label keep full contrast.
  * - AgentAvatar: Bot avatars on the Agents cards (anything avatar-related for an agent).
- * - MetalHeadline: Liquid metal, Text type, on the hero title's second line (a key headline).
+ * - MetalHeadline: Liquid metal, Text type, on the hero title's second line (a key headline),
+ *   drawn in the title's italic serif (Instrument Serif).
  * - MetalBadgeLabel: Liquid metal, Badge type, on a featured price package.
  *
- * The hero's self-building canvas (agent cursors, Thinking orbs + Border beam) lives in AgentBuild.tsx.
+ * The hero's self-building canvas (agent cursors, Thinking orbs + Border beam) lives in AgentBuild.tsx,
+ * and the fluid behind it in FluidCursor.tsx.
  *
  * Every wrapper renders the plain element on the server and before hydration, and swaps
  * in the effect only after mount (canvas and WebGL are client-only). Under
@@ -18,7 +19,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { BorderBeam } from 'border-beam';
 import { BotAvatar } from 'bot-avatars';
-import { MetalBadge, MetalFx, MetalText, isMetalFxSupported } from 'metal-fx';
+import { MetalBadge, MetalText, isMetalFxSupported } from 'metal-fx';
 
 function useMounted(): boolean {
     const [mounted, setMounted] = useState(false);
@@ -36,20 +37,6 @@ function usePrefersReducedMotion(): boolean {
         return () => mq.removeEventListener('change', on);
     }, []);
     return reduced;
-}
-
-/** The hero's primary CTA. Metal on the client with WebGL2; a plain Primary button otherwise. */
-export function MetalCta({ href, children }: { href: string; children: ReactNode }) {
-    const mounted = useMounted();
-    const reduced = usePrefersReducedMotion();
-    if (!mounted || !isMetalFxSupported()) {
-        return <a className="btn btn--primary" href={href}>{children}</a>;
-    }
-    return (
-        <MetalFx variant="button" preset="chromatic" theme="dark" strength={0.9} paused={reduced} disableGlow={reduced}>
-            <a className="btn btn--metal" href={href}>{children}</a>
-        </MetalFx>
-    );
 }
 
 /** A Primary button with a breathing glow inside its border. The pulse handles reduced motion itself. */
@@ -78,15 +65,25 @@ export function AgentAvatar({ type, working }: { type: BotType; working: boolean
 }
 
 /**
+ * The canvas font of the hero's metal line at each breakpoint. It must stay in step with
+ * site.css (.hero h1 .metal-line): italic Instrument Serif at 72/76, 54/58 at 900px and
+ * under, 42/46 under 640px.
+ */
+const METAL_FONT = {
+    phone: 'italic 400 42px/46px "Instrument Serif", serif',
+    tablet: 'italic 400 54px/58px "Instrument Serif", serif',
+    desktop: 'italic 400 72px/76px "Instrument Serif", serif',
+};
+
+/**
  * A headline line in liquid metal (MetalText). The font follows the hero title's size at
- * each breakpoint, so the metal sits exactly on the type. Plain text on the server,
- * without WebGL2 and under reduced motion.
+ * each breakpoint, so the metal sits exactly on the type, and the metal waits for the web
+ * font so it never draws in a fallback face. Plain text on the server, without WebGL2 and
+ * under reduced motion.
  */
 export function MetalHeadline({ children }: { children: string }) {
     const mounted = useMounted();
     const reduced = usePrefersReducedMotion();
-    // The canvas draws from a font string, so it follows the title's size at each breakpoint
-    // (site.css: .hero h1). It must stay in step with those sizes.
     const [size, setSize] = useState<'phone' | 'tablet' | 'desktop'>('desktop');
     useEffect(() => {
         const phone = window.matchMedia('(max-width: 639px)');
@@ -97,8 +94,14 @@ export function MetalHeadline({ children }: { children: string }) {
         tablet.addEventListener('change', read);
         return () => { phone.removeEventListener('change', read); tablet.removeEventListener('change', read); };
     }, []);
-    if (!mounted || reduced || !isMetalFxSupported()) return <span className="metal-line">{children}</span>;
-    const font = { phone: '500 34px/40px Inter, sans-serif', tablet: '500 46px/50px Inter, sans-serif', desktop: '500 56px/60px Inter, sans-serif' }[size];
+    const font = METAL_FONT[size];
+    const [loaded, setLoaded] = useState<string | null>(null);
+    useEffect(() => {
+        let live = true;
+        document.fonts.load(font, children).then(() => { if (live) setLoaded(font); }, () => {});
+        return () => { live = false; };
+    }, [font, children]);
+    if (!mounted || reduced || loaded !== font || !isMetalFxSupported()) return <span className="metal-line">{children}</span>;
     return <span className="metal-line"><MetalText key={font} font={font} color="#ffffff" theme="dark" strength={0.9}>{children}</MetalText></span>;
 }
 
