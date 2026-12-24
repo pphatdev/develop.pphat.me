@@ -9,20 +9,12 @@
 
 import {
     AGENTS, CONTACT_URL, EMAIL, FAQS, GITHUB_URL, LINKEDIN_URL, PACKAGES, PROJECTS, PROJECTS_URL,
-    PROJECT_COUNT, SERVICES, STACK, TEAM, X_URL, type Package, type TeamMember,
+    PROJECT_COUNT, SERVICES, STACK, TEAM, TELEGRAM_URL, X_URL, type Package, type TeamMember,
 } from '../content';
 import type { CSSProperties } from 'react';
-import { API } from '../seo';
 import { SiteFooter, SiteNav, SkipLink } from '@/features/site/components/SiteChrome';
 import AgentBuild from './AgentBuild';
 import { AgentAvatar, BeamCta, MetalBadgeLabel, MetalCta, MetalHeadline } from './effects';
-
-export interface HomePageProps {
-    /** api.pphat.me's live version, shown in the footer; "latest" when it can't be read. */
-    version: string;
-    /** Cloudflare data center that served the request (e.g. "SIN"), when known. */
-    colo?: string;
-}
 
 /** The hero title's first line, one entry per word for its entrance. */
 const HERO_WORDS = ['Web', 'apps,', 'APIs', 'and', 'AI', 'agents,'];
@@ -98,9 +90,7 @@ function Pricing() {
     );
 }
 
-export default function HomePage({ version, colo }: HomePageProps) {
-    const rev = version === 'latest' ? 'latest' : `v${version}`;
-    const edge = colo ?? 'auto';
+export default function HomePage() {
 
     return (
         <div className="pp-site">
@@ -203,9 +193,13 @@ export default function HomePage({ version, colo }: HomePageProps) {
                         <SectionHead id="contact" title="Have a project in mind?" sub="Send a short message or an email about what you need. I reply to every one." />
                         <div className="buttons">
                             <BeamCta href={CONTACT_URL}>Start a project</BeamCta>
-                            <a className="btn btn--secondary btn--email" href={`mailto:${EMAIL}`}>
+                            <a className="btn btn--secondary btn--contact" href={`mailto:${EMAIL}`}>
                                 <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 4h11v8h-11zM2.5 4.5 8 9l5.5-4.5" /></svg>
                                 {EMAIL}
+                            </a>
+                            <a className="btn btn--secondary btn--contact" href={TELEGRAM_URL}>
+                                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M14 2.5 1.8 7.3l4.1 1.5 1.6 4.7 2.3-2.6 3 2.3L14 2.5ZM5.9 8.8 12 4.6" /></svg>
+                                Telegram ↗
                             </a>
                         </div>
                     </section>
@@ -216,12 +210,9 @@ export default function HomePage({ version, colo }: HomePageProps) {
                     columns={[
                         { title: 'Services', links: SERVICES.map((sv) => ({ label: sv.title, href: '#services' })) },
                         { title: 'Explore', links: [{ label: 'Work', href: '#work' }, { label: 'Tech stack', href: '#stack' }, { label: 'Agents', href: '#agents' }, { label: 'Team', href: '#team' }, { label: 'Pricing', href: '#pricing' }] },
-                        { title: 'Elsewhere', links: [{ label: 'pphat.me ↗', href: 'https://pphat.me' }, { label: 'GitHub ↗', href: GITHUB_URL }, { label: 'LinkedIn ↗', href: LINKEDIN_URL }, { label: 'X ↗', href: X_URL }] },
+                        { title: 'Elsewhere', links: [{ label: 'pphat.me ↗', href: 'https://pphat.me' }, { label: 'GitHub ↗', href: GITHUB_URL }, { label: 'LinkedIn ↗', href: LINKEDIN_URL }, { label: 'Telegram ↗', href: TELEGRAM_URL }, { label: 'X ↗', href: X_URL }] },
                     ]}
-                    bottom={<>
-                        <span>© 2026 LEAT Sophat (PPhat)</span>
-                        <span>Served by <a className="link" href={API}>api.pphat.me</a> <em>{rev} · colo {edge}</em></span>
-                    </>}
+                    bottom={<span>© 2026 LEAT Sophat (PPhat)</span>}
                 />
             </div>
         </div>
