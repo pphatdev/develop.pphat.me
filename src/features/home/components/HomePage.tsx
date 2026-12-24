@@ -27,6 +27,17 @@ const HERO_WORDS = ['Web', 'apps,', 'APIs', 'and', 'AI', 'agents,'];
 const FLUID_COLORS = ['#2563eb', '#55cfff', '#14b8a6', '#b79cff'];
 /** Every tool in the stack, once, for the hero's marquee. */
 const STACK_TOOLS = STACK.flatMap((g) => g.tools);
+/** Primary header navigation links, in top-to-bottom section order. */
+const NAV_ITEMS = [
+    { label: 'Services', href: '#services' },
+    { label: 'Stack', href: '#stack' },
+    { label: 'Work', href: '#work' },
+    { label: 'Agents', href: '#agents' },
+    { label: 'Team', href: '#team' },
+    { label: 'Pricing', href: '#pricing' },
+    { label: 'FAQ', href: '#faq' },
+    { label: 'Contact', href: '#contact' },
+];
 
 /** The hero's primary CTA: a pill whose arrow chip slides across and turns on hover. */
 const SlideCta = ({ href, children }: { href: string; children: string }) => (
@@ -169,7 +180,7 @@ export default function HomePage() {
         <div className="pp-site">
             <SkipLink target="main" />
             <div className="app" id="top">
-                <SiteNav brandHref="#top" brandLabel="PPhat, back to top" />
+                <SiteNav brandHref="#top" brandLabel="PPhat, back to top" items={NAV_ITEMS} />
 
                 <main id="main">
                     <section className="hero" aria-labelledby="hero-title">
@@ -249,7 +260,7 @@ export default function HomePage() {
 
                     <Pricing />
 
-                    <section className="section" id="faq" data-scroll="down" aria-labelledby="faq-title">
+                    <section className="section faq-section" id="faq" data-scroll="down" aria-labelledby="faq-title">
                         <SectionHead id="faq" title="Questions" />
                         <div className="faq">
                             {FAQS.map((f) => (
