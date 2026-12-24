@@ -1,9 +1,9 @@
 /**
  * The parts every page shares, in the libraries-dev-style components: Skip link,
- * Brand, Site nav and Footer. Styles in ../site.css.
+ * Brand, Site nav, Footer and Back to top. Styles in ../site.css.
  */
 
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CONTACT_URL } from '@/features/home/content';
 
 export interface NavItem {
@@ -73,6 +73,29 @@ export function SiteFooter({ tagline, columns, bottom }: { tagline: string; colu
             </div>
             <div className="footer-bottom">{bottom}</div>
         </footer>
+    );
+}
+
+/** How far down the page (px) the Back-to-top button appears. */
+const BACK_TO_TOP_AFTER = 600;
+
+/**
+ * A floating "Back to top" button, bottom right, shown once the page has scrolled past
+ * BACK_TO_TOP_AFTER. A plain link to the page's top anchor, so the page's own smooth
+ * scrolling (off under prefers-reduced-motion) carries it; hidden, it leaves the tab order.
+ */
+export function BackToTop({ target }: { target: string }) {
+    const [shown, setShown] = useState(false);
+    useEffect(() => {
+        const check = () => setShown(window.scrollY > BACK_TO_TOP_AFTER);
+        check();
+        window.addEventListener('scroll', check, { passive: true });
+        return () => window.removeEventListener('scroll', check);
+    }, []);
+    return (
+        <a className={`back-to-top${shown ? ' is-shown' : ''}`} href={`#${target}`} aria-label="Back to top">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 13V3.5M4 7.5l4-4 4 4" /></svg>
+        </a>
     );
 }
 
