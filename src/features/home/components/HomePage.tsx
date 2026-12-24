@@ -9,7 +9,7 @@
 
 import {
     AGENTS, CONTACT_URL, FAQS, GITHUB_URL, LINKEDIN_URL, PACKAGES, PROJECTS, PROJECTS_URL,
-    PROJECT_COUNT, SERVICES, STACK, TEAM, TELEGRAM_URL, X_URL, type Package, type TeamMember,
+    PROJECT_COUNT, SERVICES, STACK, TEAM, TELEGRAM_URL, X_URL, type Package,
 } from '../content';
 import type { CSSProperties } from 'react';
 import AnimatedBeamFanIn from '@/components/shadcn-space/animated-beam/animated-beam-04';
@@ -17,6 +17,7 @@ import { BackToTop, SiteFooter, SiteNav, SkipLink } from '@/features/site/compon
 import AgentBuild from './AgentBuild';
 import ContactSection from './ContactSection';
 import StackSection from './StackSection';
+import TeamSection from './TeamSection';
 import { AgentAvatar, BeamCard, MetalBadgeLabel, MetalHeadline } from './effects';
 import FluidCursor from './FluidCursor';
 
@@ -86,33 +87,6 @@ function SectionHead({ id, title, sub }: { id: string; title: string; sub?: stri
             <h2 className="section-title" id={`${id}-title`}>{title}</h2>
             {sub && <p className="section-sub">{sub}</p>}
         </div>
-    );
-}
-
-/** A URL as people read it: "pphat.me", "github.com/socheasoun". */
-const shortUrl = (url: string) => {
-    const u = new URL(url);
-    return (u.host.replace(/^www\./, '') + u.pathname).replace(/\/$/, '');
-};
-
-function TeamCard({ m }: { m: TeamMember }) {
-    const body = <>
-        {m.photo
-            ? <img className="team-photo" src={m.photo} alt="" width={64} height={64} loading="lazy" decoding="async" />
-            : <span className="team-photo team-photo--initial" aria-hidden="true">{m.name.charAt(0).toUpperCase()}</span>}
-        <div className="team-text">
-            <h3>{m.name}</h3>
-            <p>{m.role}</p>
-        </div>
-        {m.url && <>
-            <span className="team-url">{shortUrl(m.url)}</span>
-            <svg className="team-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
-        </>}
-    </>;
-    return (
-        <li className="team-item">
-            {m.url ? <a className="card team-card" href={m.url}>{body}</a> : <div className="card team-card">{body}</div>}
-        </li>
     );
 }
 
@@ -234,12 +208,7 @@ export default function HomePage() {
                         </figure>
                     </section>
 
-                    <section className="section" id="team" data-scroll="hook" aria-labelledby="team-title">
-                        <SectionHead id="team" title="Meet my team" />
-                        <ul className="grid team-grid">
-                            {TEAM.map((m) => <TeamCard key={m.name} m={m} />)}
-                        </ul>
-                    </section>
+                    <TeamSection />
 
                     <Pricing />
 
