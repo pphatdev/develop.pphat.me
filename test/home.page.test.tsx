@@ -83,7 +83,6 @@ describe('services page', () => {
 
   it('links only to absolute URLs and in-page anchors', () => {
     expect(html).not.toMatch(/href="\/(?!\/)/)
-    expect(html).toContain('href="https://pphat.dev/docs"')
     for (const id of ['services', 'work', 'stack', 'agents', 'pricing']) {
       expect(html).toContain(`href="#${id}"`)
       expect(html).toContain(`id="${id}"`)

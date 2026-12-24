@@ -12,7 +12,7 @@ import {
     PROJECT_COUNT, SERVICES, STACK, TEAM, X_URL, type Package, type TeamMember,
 } from '../content';
 import type { CSSProperties } from 'react';
-import { API, DOCS } from '../seo';
+import { API } from '../seo';
 import { SiteFooter, SiteNav, SkipLink } from '@/features/site/components/SiteChrome';
 import AgentBuild from './AgentBuild';
 import { AgentAvatar, BeamCta, MetalBadgeLabel, MetalCta, MetalHeadline } from './effects';
@@ -212,7 +212,7 @@ export default function HomePage({ version, colo }: HomePageProps) {
                     tagline="Web apps, APIs and AI agents, from Phnom Penh."
                     columns={[
                         { title: 'Services', links: SERVICES.map((sv) => ({ label: sv.title, href: '#services' })) },
-                        { title: 'Explore', links: [{ label: 'Work', href: '#work' }, { label: 'Tech stack', href: '#stack' }, { label: 'Agents', href: '#agents' }, { label: 'Team', href: '#team' }, { label: 'Pricing', href: '#pricing' }, { label: 'API docs', href: DOCS }] },
+                        { title: 'Explore', links: [{ label: 'Work', href: '#work' }, { label: 'Tech stack', href: '#stack' }, { label: 'Agents', href: '#agents' }, { label: 'Team', href: '#team' }, { label: 'Pricing', href: '#pricing' }] },
                         { title: 'Elsewhere', links: [{ label: 'pphat.me ↗', href: 'https://pphat.me' }, { label: 'GitHub ↗', href: GITHUB_URL }, { label: 'LinkedIn ↗', href: LINKEDIN_URL }, { label: 'X ↗', href: X_URL }] },
                     ]}
                     bottom={<>

@@ -7,7 +7,6 @@ import { GITHUB_URL, LINKEDIN_URL, SERVICES, X_URL } from './content';
 import { SITE_FONT_LINKS } from '@/features/site/components/SiteChrome';
 
 export const SITE = 'https://pphat.dev/';
-export const DOCS = `${SITE}docs`;
 export const API = 'https://api.pphat.me';
 export const SEO_TITLE = 'PPhat · Web apps, APIs and AI agents';
 export const SEO_DESCRIPTION = 'LEAT Sophat (PPhat), senior front-end developer in Phnom Penh: web apps, APIs, back ends and AI agents, with work, tech stack and pricing.';

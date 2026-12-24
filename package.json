@@ -12,8 +12,7 @@
 		"test": "vitest run",
 		"preview": "pnpm run build && vite preview",
 		"deploy": "pnpm run build && wrangler deploy",
-		"cf-typegen": "wrangler types",
-		"docs:home": "node scripts/gen-home-collection.mjs"
+		"cf-typegen": "wrangler types"
 	},
 	"dependencies": {
 		"@tailwindcss/vite": "^4.1.18",
