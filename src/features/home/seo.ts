@@ -3,7 +3,7 @@
  * Kept apart from the page component so tests can check them without rendering.
  */
 
-import { GITHUB_URL, LINKEDIN_URL, SERVICES, X_URL } from './content';
+import { GITHUB_URL, LINKEDIN_URL, SERVICES, TELEGRAM_URL, X_URL } from './content';
 import { SITE_FONT_LINKS } from '@/features/site/components/SiteChrome';
 
 export const SITE = 'https://pphat.dev/';
@@ -30,7 +30,7 @@ export const STRUCTURED_DATA = {
             founder: { '@id': 'https://pphat.me/#person' },
             hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Services', itemListElement: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, description: s.blurb } })) },
         },
-        { '@type': 'Person', '@id': 'https://pphat.me/#person', name: 'Sophat LEAT', alternateName: 'PPhat', url: 'https://pphat.me', jobTitle: 'Senior Front End Developer', sameAs: [GITHUB_URL, LINKEDIN_URL, X_URL] },
+        { '@type': 'Person', '@id': 'https://pphat.me/#person', name: 'Sophat LEAT', alternateName: 'PPhat', url: 'https://pphat.me', jobTitle: 'Senior Front End Developer', sameAs: [GITHUB_URL, LINKEDIN_URL, TELEGRAM_URL, X_URL] },
     ],
 };
 
