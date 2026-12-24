@@ -12,7 +12,7 @@ import {
     PROJECT_COUNT, SERVICES, STACK, TEAM, TELEGRAM_URL, X_URL, type Package, type TeamMember,
 } from '../content';
 import type { CSSProperties } from 'react';
-import { SiteFooter, SiteNav, SkipLink } from '@/features/site/components/SiteChrome';
+import { BackToTop, SiteFooter, SiteNav, SkipLink } from '@/features/site/components/SiteChrome';
 import AgentBuild from './AgentBuild';
 import { AgentAvatar, BeamCta, MetalBadgeLabel, MetalCta, MetalHeadline } from './effects';
 
@@ -214,6 +214,7 @@ export default function HomePage() {
                     ]}
                     bottom={<span>© 2026 LEAT Sophat (PPhat)</span>}
                 />
+                <BackToTop target="top" />
             </div>
         </div>
     );

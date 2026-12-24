@@ -9,6 +9,11 @@ const html = renderToString(<HomePage />)
 const head = homeHead('/assets/home.css')
 
 describe('services page', () => {
+  it('renders a Back-to-top link, hidden until the page scrolls', () => {
+    expect(html).toContain('<a class="back-to-top" href="#top" aria-label="Back to top">')
+    expect(html).toContain('id="top"')
+  })
+
   it('server-renders the plain fallbacks of every effect', () => {
     // Metal and the bot canvases paint only after hydration; the server sends usable markup.
     expect(html).toContain('<a class="btn btn--primary" href="https://pphat.me/contact">Start a project</a>')

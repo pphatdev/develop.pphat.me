@@ -97,6 +97,31 @@ body:has(.pp-site)::before, body:has(.pp-site)::after { display: none; }
   .btn--nav-cta:hover .btn-nav-arrow { transform: translateX(2px); background: linear-gradient(110deg, #55cfff, #b79cff); color: #0d1020; }
 }
 
+/* Back to top: a round button fixed bottom right, in the nav CTA's gradient ring; it fades and
+   rises in once the page has scrolled (BackToTop toggles .is-shown), and its arrow lifts on hover */
+.back-to-top {
+  position: fixed; right: 24px; bottom: 24px; z-index: 50; width: 44px; height: 44px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; color: var(--text);
+  background:
+    linear-gradient(rgba(23, 23, 23, 0.92), rgba(23, 23, 23, 0.92)) padding-box,
+    linear-gradient(110deg, rgba(85, 207, 255, 0.85), rgba(125, 155, 255, 0.7) 50%, rgba(183, 156, 255, 0.85)) border-box;
+  box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  opacity: 0; visibility: hidden; transform: translateY(12px) scale(0.9);
+  transition: opacity 220ms ease, transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2), visibility 0s linear 220ms, box-shadow 220ms ease;
+}
+.back-to-top.is-shown { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.back-to-top svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.pp-site .back-to-top, .pp-site .back-to-top:hover { color: var(--text); }
+.back-to-top:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.back-to-top:active svg { transform: translateY(-2px) scale(0.92); }
+@media (hover: hover) {
+  .back-to-top:hover { box-shadow: 0 0 18px -2px rgba(125, 155, 255, 0.45); }
+  .back-to-top:hover svg { transform: translateY(-2px); }
+}
+@media (max-width: 639px) { .back-to-top { right: 16px; bottom: 16px; width: 40px; height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .back-to-top, .back-to-top svg { transition: none; } }
+
 /* Hero */
 .hero { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 88px 0 32px; }
 /* Depth behind the title: a soft blue-violet glow, and the story board's dot grid fading out
