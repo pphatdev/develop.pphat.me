@@ -45,7 +45,7 @@ export function SiteNav({ brandHref, brandLabel, items = [] }: { brandHref: stri
                 )}
             </div>
             <a className="btn btn--nav-cta" href={CONTACT_URL}>
-                Start a project
+                Learn More
                 <span className="btn-nav-arrow" aria-hidden="true">
                     <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8h9M8.5 4l4 4-4 4" /></svg>
                 </span>
