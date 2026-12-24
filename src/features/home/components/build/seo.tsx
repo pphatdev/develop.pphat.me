@@ -45,9 +45,9 @@ const G = {
     grab: { audit: { x: 40, y: 30 }, sitemap: { x: 30, y: 16 } },
 } as const;
 
-const DOCK: Chip[] = [
-    { key: 'audit', label: blocks.audit, x: 150, w: 130 },
-    { key: 'sitemap', label: blocks.sitemap, x: 296, w: 150 },
+const DOCK: Chip<Scene>[] = [
+    { key: 'audit', label: blocks.audit, x: 150, w: 96, used: (s) => s.audited },
+    { key: 'sitemap', label: blocks.sitemap, x: 258, w: 112, used: (s) => s.fixed >= 2 },
 ];
 
 const issueTop = (i: number) => G.issues.y + i * (G.issues.h + G.issues.gap);
@@ -138,7 +138,7 @@ function Checks({ s, style, className = '' }: { s?: Scene; style?: CSSProperties
         <div className={`ab-panel ${className}`} style={style}>
             <span className="ab-panel-head">
                 <b>Audit</b>
-                <span className={`ab-status ${all ? 'is-published' : 'is-poor'}`}>{all ? 'All fixed' : `${left} issues`}</span>
+                <span className={`ab-status ${all ? 'is-published' : 'is-poor'}`}>{all ? 'All fixed' : `${left} ${left === 1 ? 'issue' : 'issues'}`}</span>
             </span>
             {seo.issues.map((t, i) => (
                 <span key={t} className={`ab-issue${i < fixed ? ' is-fixed' : ''}`} style={box(G.issues.x, issueTop(i), G.checks.w - 2 * G.issues.x, G.issues.h)}>

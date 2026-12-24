@@ -251,6 +251,7 @@ export const AGENT_PORTAL = {
     blocks: { header: 'Header', cards: 'Portal pages', swatch: 'Brand colour' },
     portal: {
         draft: 'preview.local',
+        newTab: 'New tab',
         url: 'portal.yourclient.com',
         brand: 'Northwind',
         nav: ['Home', 'Invoices', 'Projects', 'Support'],

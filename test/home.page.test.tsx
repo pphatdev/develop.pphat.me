@@ -25,9 +25,8 @@ describe('services page', () => {
     expect(html.match(/class="ab-slide[ "]/g)).toHaveLength(1)
     expect(html).toContain(`<span class="ab-story">${AGENT_PORTAL.label}</span>`)
     expect(html).not.toContain('role="tab"')
-    // Prev / next arrows: prev is disabled on the first slide.
-    expect(html).toMatch(/<button[^>]*class="ab-arrow is-prev"[^>]*disabled=""/)
-    expect(html).toContain('aria-label="Next build"')
+    // No prev / next arrows: page scrolling and the peeks move between stories.
+    expect(html).not.toContain('ab-arrow')
     for (const l of [AGENT_SEO.label]) expect(html).not.toContain(`>${l}<`)
     expect(html).toContain('Example build')
     expect(html).toContain('Reading the brief')
