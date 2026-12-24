@@ -419,20 +419,42 @@ a.team-join:focus-visible { outline: 2px solid var(--icon-color); outline-offset
    Extensions (not in the source): the banner, and the text fields, built from its tokens
    (stage fill, inset ring, 12px radius, 2px focus outline). */
 .contact-banner {
-  position: relative; overflow: hidden; padding: 64px 48px 196px; border-radius: 24px;
+  position: relative; overflow: hidden; isolation: isolate; padding: 64px 48px 228px; border-radius: 24px;
   background:
-    radial-gradient(60% 90% at 88% 0%, rgba(85, 207, 255, 0.14), transparent 62%),
-    radial-gradient(55% 80% at 52% 110%, rgba(0, 113, 252, 0.18), transparent 70%),
-    var(--card-bg);
+    radial-gradient(45% 70% at 92% -10%, rgba(85, 207, 255, 0.22), transparent 70%),
+    radial-gradient(35% 55% at 70% 10%, rgba(0, 113, 252, 0.16), transparent 70%),
+    radial-gradient(30% 45% at 8% 0%, rgba(125, 180, 255, 0.07), transparent 70%),
+    linear-gradient(180deg, #1a1c20, var(--card-bg) 60%);
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), var(--card-ring);
 }
+/* A grid and a field of faint dots, fading out from the top right */
+.contact-banner::before, .contact-banner::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .contact-banner::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
   background-image: linear-gradient(var(--pg-rule) 1px, transparent 1px), linear-gradient(90deg, var(--pg-rule) 1px, transparent 1px);
   background-size: 40px 40px;
-  mask-image: radial-gradient(80% 100% at 80% 20%, #000, transparent 75%);
+  mask-image: radial-gradient(60% 80% at 85% 10%, #000, transparent 75%);
 }
-.contact-banner > * { position: relative; }
+.contact-banner::after {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1.2px);
+  background-size: 24px 24px; background-position: 12px 12px;
+  mask-image: radial-gradient(40% 55% at 78% 22%, rgba(0, 0, 0, 0.5), transparent 70%);
+}
+/* The horizon: a wide ellipse rising behind the cards, lit along its rim */
+.contact-horizon {
+  position: absolute; left: 50%; bottom: -560px; z-index: -1; width: 1500px; height: 760px; border-radius: 50%;
+  translate: -50% 0; pointer-events: none;
+  background: radial-gradient(50% 30% at 50% 0%, rgba(85, 207, 255, 0.16), transparent 100%), #111214;
+  box-shadow: inset 0 1px 0 0 rgba(160, 225, 255, 0.55), inset 0 12px 40px -12px rgba(85, 207, 255, 0.35), 0 -18px 90px -10px rgba(85, 207, 255, 0.28);
+}
+/* Readout (libraries-dev-style extension): Badge-like pills, the key value in --text */
+.contact-readout { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; list-style: none; }
+.contact-readout li {
+  display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 24px;
+  background: rgba(24, 24, 24, 0.7); box-shadow: var(--badge-shadow); font-size: 13px; color: #b5b5b5;
+}
+.contact-readout b { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.contact-readout-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.contact-banner > :not(.contact-horizon) { position: relative; }
 .contact-title { max-width: 560px; margin-top: 12px; font-size: 42px; line-height: 45px; font-weight: 500; letter-spacing: -0.005em; color: var(--text); text-wrap: balance; }
 .contact-sub { max-width: 430px; margin-top: 12px; font-size: 16px; line-height: 24px; color: var(--text-muted); text-wrap: pretty; }
 
@@ -574,11 +596,13 @@ a.team-join:focus-visible { outline: 2px solid var(--icon-color); outline-offset
 /* Contact ≤ 900px: the cards stack under the banner */
 @media (max-width: 900px) {
   .contact-cards { grid-template-columns: minmax(0, 1fr); margin: -132px 24px 0; }
-  .contact-banner { padding-bottom: 176px; }
+  .contact-banner { padding-bottom: 196px; }
+  .contact-horizon { bottom: -600px; }
 }
 /* Contact ≤ 639px: smaller banner type, narrower insets, one field per row */
 @media (max-width: 639px) {
-  .contact-banner { padding: 40px 24px 160px; }
+  .contact-banner { padding: 40px 24px 176px; }
+  .contact-horizon { width: 900px; height: 520px; bottom: -350px; }
   .contact-title { font-size: 36px; line-height: 42px; }
   .contact-cards { gap: 16px; margin: -120px 8px 0; }
   .contact-card { padding: 20px; }
