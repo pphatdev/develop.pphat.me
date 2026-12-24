@@ -12,6 +12,9 @@ import { EMAIL, SERVICES, TELEGRAM_URL } from '../content';
 
 const MESSAGE_MAX = 400;
 
+/** Another section asks for a service's tab with this window event; its detail is the service id. */
+export const CONTACT_SERVICE_EVENT = 'contact:service';
+
 /** Short tab labels; a service without one shows its title. */
 const TAB_LABELS: Record<string, string> = { frontend: 'Front-end', fullstack: 'Full-stack', agents: 'AI agents' };
 
@@ -37,6 +40,16 @@ export default function ContactSection() {
     const [sent, setSent] = useState(false);
     const service = SERVICES[active];
     const time = usePhnomPenhTime();
+
+    // Pricing's service rows pick the matching tab on their way here
+    useEffect(() => {
+        const pick = (e: Event) => {
+            const i = SERVICES.findIndex((sv) => sv.id === (e as CustomEvent<string>).detail);
+            if (i >= 0) setActive(i);
+        };
+        window.addEventListener(CONTACT_SERVICE_EVENT, pick);
+        return () => window.removeEventListener(CONTACT_SERVICE_EVENT, pick);
+    }, []);
     const label = (i: number) => TAB_LABELS[SERVICES[i].id] ?? SERVICES[i].title;
 
     // Arrow keys, Home and End move between tabs, as the ARIA tabs pattern asks
