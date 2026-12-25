@@ -1,0 +1,23 @@
+{
+  "name": "PPhat · Web apps, APIs and AI agents",
+  "short_name": "pphat.dev",
+  "description": "LEAT Sophat (PPhat), senior front-end developer in Phnom Penh. React & Next.js web apps, APIs, back ends and AI agents built end to end.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

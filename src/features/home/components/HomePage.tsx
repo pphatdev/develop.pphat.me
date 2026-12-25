@@ -59,7 +59,7 @@ const TeamProof = () => (
             {TEAM.filter((m) => m.photo).map((m) => {
                 const img = <img src={m.photo} alt={m.url ? '' : m.name} width={40} height={40} decoding="async" />;
                 return m.url
-                    ? <a key={m.name} href={m.url} aria-label={m.name} title={m.name}>{img}</a>
+                    ? <a key={m.name} href={m.url} rel={m.url === 'https://pphat.me' ? 'me' : undefined} aria-label={m.name} title={m.name}>{img}</a>
                     : <span key={m.name} title={m.name}>{img}</span>;
             })}
         </span>
@@ -282,7 +282,7 @@ export default function HomePage({ github }: { github?: GitHubActivityData | nul
                     columns={[
                         { title: 'Services', links: SERVICES.map((sv) => ({ label: sv.title, href: '#services' })) },
                         { title: 'Explore', links: [{ label: 'Work', href: '#work' }, { label: 'GitHub', href: '#github' }, { label: 'Tech stack', href: '#stack' }, { label: 'Agents', href: '#agents' }, { label: 'Team', href: '#team' }, { label: 'Pricing', href: '#pricing' }] },
-                        { title: 'Elsewhere', links: [{ label: 'pphat.me ↗', href: 'https://pphat.me' }, { label: 'GitHub ↗', href: GITHUB_URL }, { label: 'LinkedIn ↗', href: LINKEDIN_URL }, { label: 'Telegram ↗', href: TELEGRAM_URL }, { label: 'X ↗', href: X_URL }] },
+                        { title: 'Elsewhere', links: [{ label: 'pphat.me ↗', href: 'https://pphat.me', rel: 'me' }, { label: 'GitHub ↗', href: GITHUB_URL, rel: 'me' }, { label: 'LinkedIn ↗', href: LINKEDIN_URL, rel: 'me' }, { label: 'Telegram ↗', href: TELEGRAM_URL, rel: 'me' }, { label: 'X ↗', href: X_URL, rel: 'me' }] },
                     ]}
                     bottom={<span>© 2026 LEAT Sophat (PPhat)</span>}
                 />

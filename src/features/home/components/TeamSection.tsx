@@ -40,7 +40,7 @@ function HangingCard({ m, i, n }: { m: TeamMember; i: number; n: number }) {
         <li className="team-hang" style={{ '--drop': `${drop}px`, '--i': i } as CSSProperties}>
             <span className="team-pin" aria-hidden="true" />
             <div className="team-hang-swing">
-                {m.url ? <a className="team-hang-card" href={m.url}>{body}</a> : <div className="team-hang-card">{body}</div>}
+                {m.url ? <a className="team-hang-card" href={m.url} rel={m.url === 'https://pphat.me' ? 'me' : undefined}>{body}</a> : <div className="team-hang-card">{body}</div>}
             </div>
         </li>
     );

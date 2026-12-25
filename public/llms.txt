@@ -1,0 +1,84 @@
+# PPhat (pphat.dev)
+
+> Web apps, APIs and AI agents, built end to end by LEAT Sophat (PPhat) and team — based in Phnom Penh, Cambodia, working remotely with clients worldwide (5+ years since 2021).
+
+## Overview
+
+- Website: https://pphat.dev/
+- Portfolio: https://pphat.me
+- API & public data: https://api.pphat.me/llms.txt
+- Contact form: https://pphat.me/contact
+- Email: info.sophat@gmail.com
+- Telegram: https://t.me/Sophat_LEAT
+- GitHub: https://github.com/pphatdev
+- LinkedIn: https://www.linkedin.com/in/pphatdev
+- X: https://x.com/pphatdev
+
+## Services
+
+### Front-end web apps
+Fast, responsive and accessible interfaces in React and Next.js.
+- Marketing sites and landing pages
+- Dashboards and admin panels
+- E-commerce storefronts
+- SEO, performance and accessibility built in
+- Stack: React, Next.js, TypeScript, Tailwind CSS
+
+### Full-stack and back-end
+APIs, databases and admin tools your front end can rely on.
+- REST APIs with GitHub, Google and email sign-in
+- Content management and admin roles
+- File, image and asset delivery
+- Deploys to Cloudflare, Vercel or Netlify
+- Stack: Node.js, Express, Laravel, PostgreSQL, MySQL
+
+### AI agents and automation
+Agents and AI features that do real work in your product and team.
+- An AI assistant inside your product
+- Agent skills tailored to your team's workflow
+- llms.txt so AI tools can read your site
+- Stack: Agent Skills, llms.txt, Cloudflare Workers
+
+## Recent work (6 featured of 17 shipped projects)
+
+- [Red Ant Express Cambodia](https://pphat.me/projects/red-ant-express): Client project — Logistics and delivery website with service discovery, tracking and contact (Laravel, Tailwind CSS, jQuery).
+- [King Mart Shop](https://pphat.me/projects/king-mart-shop): Client project — Online shopping for King Mart Cambodia, with categories, promotions and app access (Laravel, JavaScript, Tailwind CSS).
+- [admin.pphat.me](https://pphat.me/projects/admin-pphat-me): Own product — The control panel behind pphat.me: posts, projects, media and live traffic, with roles (TanStack Start, React, Cloudflare Workers).
+- [registry.pphat.me](https://pphat.me/projects/registry-pphat-me): Own product — A CLI that adds icons, UI components and AI agent skills to a project in one command (Next.js, TypeScript, MDX).
+- [notes.pphat.me](https://pphat.me/projects/notes-pphat-me): Own product — A keyboard-first start page for bookmarks, tasks and notes that syncs when you sign in (Next.js, Cloudflare Workers, Zod).
+- [CDN API · StackDev](https://pphat.me/projects/cdn-api-stackdev): Own product — Image optimisation, file management and asset delivery behind JWT auth (Express, TypeScript, SQLite).
+- [All 17 projects](https://pphat.me/projects): Complete project archive on pphat.me.
+
+## Tech stack
+
+- Front end: React, Next.js, TypeScript, Tailwind CSS, TanStack Start
+- Back end: Node.js, Express, Laravel (PHP)
+- Databases: PostgreSQL, MySQL, SQLite
+- Design: Figma
+- Hosting: Cloudflare Workers, Vercel, Netlify
+- Testing: Vitest, Zod
+- AI agents: Claude Code, Claude, Gemini, GPT
+
+## AI agents and open-source skills
+
+- [Agent Skills (29 open-source SKILL.md skills)](https://github.com/pphatdev/skills): From planning and debugging to security reviews and design-as.
+- [@pphatdev/registry CLI](https://registry.pphat.me): Installs icons, UI components and AI agent skills in one command.
+
+## Team
+
+- [LEAT Sophat (PPhat)](https://pphat.me): Senior Front-end Developer & UI/UX Designer
+- [HUN Sopheak](https://sopheak.dev): Web Developer & DevOps Engineer
+- [SUON Sokkean](https://sokkean.site): Backend Developer
+- [SOUN Sochea](https://github.com/socheasoun): Senior QA Engineer
+
+## Pricing
+
+No fixed packages — every project is priced on its own. Tell us what you are building and when you need it, receive clarifying questions and a quote, and start once price and dates work for you.
+
+## Frequently asked questions
+
+- **What do you build with?** React, Next.js, TypeScript and Tailwind CSS on the front end; Node.js, Express and Laravel with PostgreSQL or MySQL on the back end. I deploy on Cloudflare, Vercel or Netlify.
+- **Where are you based? Do you work remotely?** Phnom Penh, Cambodia, working remotely with clients around the world.
+- **How much experience do you have?** Building for the web professionally since 2021: more than five years of front-end development.
+- **How do we start?** Send a message through the contact form (https://pphat.dev/#contact or https://pphat.me/contact) or on LinkedIn with what you want to build.
+- **Can I see your code?** Yes. Much of the work is open source on GitHub (https://github.com/pphatdev), including the agent skills and several projects above.

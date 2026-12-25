@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset
+    xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+    xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
     <url>
         <loc>https://pphat.dev/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>1.0</priority>
+        <image:image>
+            <image:loc>https://pphat.dev/og.png</image:loc>
+            <image:title>PPhat · Web apps, APIs and AI agents</image:title>
+            <image:caption>LEAT Sophat (PPhat), senior front-end developer in Phnom Penh building web apps, APIs and AI agents end to end.</image:caption>
+        </image:image>
     </url>
 </urlset>
