@@ -2,8 +2,7 @@
  * The services page at `/`: what LEAT Sophat (PPhat) builds for clients, the work behind
  * it, the tech stack, agents and pricing.
  *
- * Designed with the libraries-dev-style skill (Landing pattern) and the libraries-dev
- * effects, planned in .agent/skills/develop-pphat-me-design (screens.md › Home).
+ * Designed in the libraries.dev style (Landing pattern), with the libraries-dev effects.
  * Content lives in ../content.ts; styles in src/features/site/site.css (scoped to .pp-site).
  */
 

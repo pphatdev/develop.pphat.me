@@ -2,8 +2,6 @@
  * Content of the services page at `/`. Plain data, so copy and prices change here and
  * nowhere else. Facts come from pphat.me's public content (api.pphat.me/llms.txt, the
  * FAQs and the project pages) and github.com/pphatdev/skills.
- *
- * Planned in .agent/skills/develop-pphat-me-design (screens.md › Home, copy.md › Home).
  */
 
 export interface Service {

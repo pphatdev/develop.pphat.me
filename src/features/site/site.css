@@ -1,7 +1,7 @@
 /*
  * Shared styles for the site (the Home page), in the libraries-dev-style tokens (dark only).
  * Scoped to .pp-site so the starter styles in src/styles.css and these rules don't meet;
- * body:has(.pp-site) swaps the page background. Planned in .agent/skills/develop-pphat-me-design.
+ * body:has(.pp-site) swaps the page background.
  */
 .pp-site {
   color-scheme: dark;
