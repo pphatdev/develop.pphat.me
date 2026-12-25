@@ -34,6 +34,8 @@ export const Brand = ({ href, label }: { href: string; label?: string }) => (
 export function SiteNav({ brandHref, brandLabel, items = [] }: { brandHref: string; brandLabel?: string; items?: NavItem[] }) {
     const menuId = useId();
     const navRef = useRef<HTMLElement>(null);
+    const listRef = useRef<HTMLUListElement>(null);
+    const glowRef = useRef<HTMLLIElement>(null);
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [tucked, setTucked] = useState(false);
@@ -84,6 +86,33 @@ export function SiteNav({ brandHref, brandLabel, items = [] }: { brandHref: stri
         };
     }, [items]);
 
+    // Slide the highlight under the active link; the first time it fades in where it is.
+    useEffect(() => {
+        const list = listRef.current;
+        const glow = glowRef.current;
+        if (!list || !glow) return;
+        const place = () => {
+            const link = list.querySelector<HTMLElement>('.nav-pill[aria-current]');
+            if (!link) {
+                glow.classList.remove('is-on');
+                return;
+            }
+            const appearing = !glow.classList.contains('is-on');
+            if (appearing) glow.style.transition = 'none';
+            glow.style.width = `${link.offsetWidth}px`;
+            glow.style.translate = `${link.offsetLeft}px 0`;
+            if (appearing) {
+                void glow.offsetWidth;
+                glow.style.transition = '';
+                glow.classList.add('is-on');
+            }
+        };
+        place();
+        const ro = new ResizeObserver(place);
+        ro.observe(list);
+        return () => ro.disconnect();
+    }, [activeHref, items]);
+
     useEffect(() => {
         if (!open) return;
         const onKey = (e: KeyboardEvent) => {
@@ -117,7 +146,8 @@ export function SiteNav({ brandHref, brandLabel, items = [] }: { brandHref: stri
             <Brand href={brandHref} label={brandLabel} />
             {items.length > 0 && (
                 <nav className="site-nav-menu" id={menuId} aria-label="Primary">
-                    <ul className="nav-pills">
+                    <ul className="nav-pills" ref={listRef}>
+                        <li ref={glowRef} className="nav-glow" role="presentation" aria-hidden="true" />
                         {items.map((n) => {
                             const active = Boolean(n.current || activeHref === n.href);
                             return (
