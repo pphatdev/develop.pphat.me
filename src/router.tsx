@@ -33,6 +33,8 @@ const scriptNonce = createIsomorphicFn()
       setResponseHeader('Content-Security-Policy', csp(nonce))
       setResponseHeader('X-Content-Type-Options', 'nosniff')
       setResponseHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+      setResponseHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+      setResponseHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
     }
     return nonce
   })

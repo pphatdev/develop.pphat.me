@@ -16,7 +16,7 @@ export interface NavItem {
 
 export interface FooterColumn {
     title: string;
-    links: { label: string; href: string }[];
+    links: { label: string; href: string; rel?: string }[];
 }
 
 export const SkipLink = ({ target }: { target: string }) => (
@@ -176,7 +176,7 @@ export function SiteFooter({ tagline, columns, bottom }: { tagline: string; colu
                     {columns.map((c) => (
                         <div className="footer-col" key={c.title}>
                             <p className="footer-col-title">{c.title}</p>
-                            {c.links.map((l) => <a key={l.label} href={l.href}>{l.label}</a>)}
+                            {c.links.map((l) => <a key={l.label} href={l.href} rel={l.rel}>{l.label}</a>)}
                         </div>
                     ))}
                 </nav>
